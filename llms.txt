@@ -33,3 +33,9 @@ npm run validate && npm run test:discovery && npm test
 - [Interactive Browser & OBS HUD Studio](studio/index.html)
 - [README (English)](README.md) · [README (简体中文)](README.zh-CN.md)
 - [Discovery Evaluation Protocol](docs/discovery-evaluation.md) · [8 Rendered Example Packages](examples/)
+
+## Full Technical Dossier & Related Projects
+- [Full Machine-Readable Context (`llms-full.txt`)](llms-full.txt)
+- [roblox-style-video](https://github.com/yuzhang-zhong/roblox-style-video) — Companion 9:16 Roblox blocky-avatar short-video Agent Skill.
+- [minecraft-style-video](https://github.com/yuzhang-zhong/minecraft-style-video) — Companion 9:16 Minecraft voxel short-video Agent Skill.
+- [skill-onboarding](https://github.com/yuzhang-zhong/skill-onboarding) — Post-install Agent Skill probe & cheat-sheet generator.
