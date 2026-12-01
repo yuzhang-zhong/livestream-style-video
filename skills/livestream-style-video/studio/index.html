@@ -47,11 +47,11 @@
       padding: 24px;
     }
 
-    /* 9:16 Phone Viewport (390 x 844 logical CSS px = 1080x1920 proportional stage) */
+    /* Keep the same crop and overlay scale as the exported vertical frame. */
     .phone-stage-wrap {
       position: relative;
-      width: 390px;
-      height: 844px;
+      width: min(390px, 100%);
+      aspect-ratio: 9 / 16;
       border-radius: 38px;
       overflow: hidden;
       background: #0f172a;
@@ -98,8 +98,21 @@
       inset: 0;
       width: 100%;
       height: 100%;
+      object-fit: cover;
       display: block;
       pointer-events: none;
+    }
+    .plate-status {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      top: 42%;
+      padding: 12px;
+      border-radius: 8px;
+      color: #fff7ef;
+      background: #19171b;
+      text-align: center;
+      font-size: 14px;
     }
     #pip-canvas {
       width: 100%;
@@ -267,7 +280,7 @@
       bottom: 0;
       left: 0;
       right: 0;
-      height: 320px;
+      height: 32%;
       background: linear-gradient(to top, rgba(0, 0, 0, 0.66), rgba(0, 0, 0, 0));
       pointer-events: none;
       z-index: 10;
@@ -732,6 +745,11 @@
       color: #7dd3fc;
       line-height: 1.45;
     }
+    @media (max-width: 880px) {
+      body { flex-direction: column; align-items: center; padding: 16px; }
+      .control-deck { width: min(440px, 100%); }
+      .chat-input-row input { min-width: 0; }
+    }
   </style>
 </head>
 <body>
@@ -740,6 +758,7 @@
     <div class="clean-plate-bg" id="clean-plate-bg">
       <canvas id="live-plate-canvas" width="390" height="844"></canvas>
       <video id="custom-video-plate" loop muted playsinline></video>
+      <p class="plate-status" id="plate-status" role="status" hidden></p>
       <div class="af-box" id="af-box"><span>[ AF-C · MACRO LOCK ]</span></div>
     </div>
 
@@ -767,8 +786,8 @@
 
     <!-- Safe Zone Ruler -->
     <div class="safe-zone-guides" id="safe-zone-guides">
-      <div class="sz-line" style="top: 149px;">TOP SAFE BOUND (340px / 1920px)</div>
-      <div class="sz-line" style="top: 571px;">BOTTOM COMMENT ZONE (1300px / 1920px)</div>
+      <div class="sz-line" style="top: 17.708%;">TOP SAFE BOUND (340px / 1920px)</div>
+      <div class="sz-line" style="top: 67.708%;">BOTTOM COMMENT ZONE (1300px / 1920px)</div>
     </div>
 
     <!-- Gift Combo Slots -->
@@ -891,7 +910,8 @@
     <div class="control-group">
       <div class="group-label">5. 纯净底片角色机位预演 / 本地 MP4 / 绿幕抠像</div>
       <div class="btn-grid">
-        <button class="ctrl-btn active" data-set-scene="duolingo-owl" id="btn-bg-normal">🦉 多邻国风绿鸟 (24mm)</button>
+        <button class="ctrl-btn active" data-set-scene="duolingo-owl" id="btn-bg-normal">绿鸟午夜查岗 · 桌播</button>
+        <button class="ctrl-btn" data-set-scene="night-market">辣串挑战 · 夜市自拍</button>
         <button class="ctrl-btn" data-set-scene="tux-ferris">🐧 Tux + Ferris 开源桌播</button>
         <button class="ctrl-btn" data-set-scene="voxel-wuxia">⚔️ 8×8 体素御剑 (18mm)</button>
         <button class="ctrl-btn" data-set-scene="roblox-obby">🧱 Roblox R6 跑酷实况</button>

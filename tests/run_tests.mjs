@@ -50,7 +50,8 @@ test("rig_spec combines all 8 livestream camera rigs with all 8 orthogonal style
     host: "LingoOwl"
   });
   assert.equal(duoOwl.rigId, "desktop-webcam");
-  assert.match(duoOwl.setupAnchorPromptEn, /#58CC02/);
+  assert.match(duoOwl.setupAnchorPromptEn, /eyes and lids integrated into the face/);
+  assert.match(duoOwl.setupAnchorPromptEn, /visibly support any lifted prop/);
 
   const ossBot = buildRigSpec({
     rig: "overhead-showcase-rig",
@@ -105,6 +106,11 @@ test("shot_compiler handles built-in templates, custom specs, 15s/30s/45s non-re
   assert.equal(duoPlan.shotCount, 4);
   assert.equal(duoPlan.platform, "douyin");
   assert.match(duoPlan.shots[0].i2vPromptZh, /可灵I2V纯净直播底片/);
+  assert.equal(duoPlan.shots[1].hudOverlay.activePopup, "none");
+  assert.match(duoPlan.shots[2].i2vPromptEn, /camera does not push in/);
+  const nightMarket = compileStoryboard({ template: "duolingo-chill-night-market" });
+  assert.match(nightMarket.shots[1].i2vPromptEn, /autofocus settle motivated by the nearer skewer/);
+  assert.match(nightMarket.shots[1].i2vPromptEn, /soft phone fill|neutral phone-screen fill/i);
 
   // 2. 30s Roblox PiP with Hailuo bracketed camera syntax & 8 unique shots
   const roblox30 = compileStoryboard({
@@ -202,17 +208,26 @@ test("render_preview computes exact timing, synthesizes live WAV audio, and rend
   assert.equal(tinyPng[0], 137);
   assert.equal(tinyPng[1], 80);
 
-  // End-to-end CLI render smoke test on custom_livestream_spec.json into temp directory
+  // Keep the encoder smoke test short; the full episode timing is tested above.
   const tmpOut = fs.mkdtempSync(path.join(os.tmpdir(), "live-pov-test-"));
   const hasFfmpeg = spawnSync("ffmpeg", ["-version"], { stdio: "ignore" }).status === 0;
+  const hasPillow = (process.env.PYTHON ? [process.env.PYTHON] : ["python3", "python"]).some(
+    (command) => spawnSync(command, ["-c", "import PIL"], { stdio: "ignore" }).status === 0
+  );
   try {
-    if (hasFfmpeg) {
+    if (hasFfmpeg && hasPillow) {
+      const sample = JSON.parse(fs.readFileSync(path.join(ROOT, "templates", "custom_livestream_spec.json"), "utf8"));
+      sample.shots = sample.shots.slice(0, 1);
+      sample.durationSeconds = 2;
+      sample.sampleFps = 1.6;
+      const specPath = path.join(tmpOut, "spec.json");
+      fs.writeFileSync(specPath, JSON.stringify(sample));
       execFileSync(
         process.execPath,
         [
           path.join(ROOT, "scripts", "render_preview.mjs"),
           "--spec",
-          path.join(ROOT, "templates", "custom_livestream_spec.json"),
+          specPath,
           "--out-dir",
           tmpOut,
           "--platform",
@@ -247,6 +262,20 @@ test("render_preview computes exact timing, synthesizes live WAV audio, and rend
     }
   } finally {
     fs.rmSync(tmpOut, { recursive: true, force: true });
+  }
+});
+
+test("authored previews keep the edit points and sample action at least every 125 ms", () => {
+  for (const template of ["duolingo-owl-streak-cam", "duolingo-chill-night-market"]) {
+    const plan = compileStoryboard({ template });
+    const timing = computeEpisodeTimingPlan(plan);
+    assert.ok(timing.inFps >= 8);
+    assert.equal(timing.totalFrames / timing.inFps, 15);
+    let frames = 0;
+    for (const [i, shot] of plan.shots.entries()) {
+      frames += timing.shotFrameCounts[i];
+      assert.equal(frames / timing.inFps, Number(shot.exactTimeWindow.split("–")[1].slice(0, -1)));
+    }
   }
 });
 

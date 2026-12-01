@@ -36,6 +36,8 @@ export const BUNDLE_FILES = [
   ...walkFiles("templates"),
   "studio/index.html",
   "studio/live_hud_studio.js",
+  "studio/plates/owl-webcam.webm",
+  "studio/plates/night-market.webm",
   "scripts/rig_spec.mjs",
   "scripts/hud_presets.mjs",
   "scripts/shot_compiler.mjs",

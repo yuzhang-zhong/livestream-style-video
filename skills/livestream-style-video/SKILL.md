@@ -97,7 +97,7 @@ node scripts/drift_check.mjs --pack ./my-live/prompts.json --engine kling --lang
 
 ### Step 4: Render Local 9:16 Video + Detachable Platform HUD (`render_preview.mjs`) or Open Interactive Studio
 
-Render playable `540x960` H.264 `.mp4` (with synthesized live room audio), `.gif`, 3-state setup card, and bilingual 4-shot contact sheets directly:
+Render a local animatic (`720×1280` H.264 `.mp4`, `.gif`, and bilingual contact sheets) to judge eyeline, composition, action timing, and overlay clearance. Use `--platform clean` to inspect the footage without live chrome. The local animatic uses procedural sets and synthesized sound; for final footage, use the compiled clean-plate prompts or filmed plates.
 
 ```bash
 node scripts/render_preview.mjs --spec ./my-live/prompts.json --out-dir ./my-live/assets --platform douyin --force
@@ -108,7 +108,7 @@ To interactively layer **Douyin / Kuaishou / Instagram Live / X Live / TikTok Li
 ## Quality and Honesty Boundaries / 质量与边界说明
 
 - **Clean-Plate AI diffusion + deterministic HUD compositing.** Raw diffusion prompts produced by this skill intentionally exclude burned-in UI text so external models (Kling, Seedance, Hailuo, Wan, Sora, Veo, Runway) generate clean camera optics, while `render_preview.mjs` and `studio/index.html` render crisp, deterministic, trademark-free platform HUDs.
-- **Zero external npm dependencies.** All CLI scripts in `scripts/` use Node.js 18+ built-in modules (`fs`, `path`, `zlib`, `child_process`), pairing with Python Pillow + `ffmpeg` when available for anti-aliased CJK HUD compositing and H.264 MP4 encoding (with pure-Node PNG fallback).
+- **Zero external npm dependencies.** Node.js 18+ renders the plates. Python with Pillow composites localized HUDs (`PYTHON` can point to a virtual environment); FFmpeg encodes MP4. Without Python, `--spec` exports clean PNG keyframes only.
 - **REA Evidence & trademark cleanliness.** Platform HUD presets (`douyin`, `kuaishou`, `instagram`, `x`, `tiktok`) are clean-room geometric reconstructions informed by wire-protocol/CSS analysis and published safe-zone specs (`references/platform-ui-rea-ledger.md`). Never inject official TikTok, Douyin, Kuaishou, Instagram, X, Twitch, or Roblox logos/watermarks. Independent open-source project; unaffiliated with ByteDance, Kuaishou, Meta, X Corp., or Roblox Corporation.
 
 ## Reference Navigation / 参考文档索引

@@ -17,8 +17,9 @@
 ## Reproduce
 
 ```bash
-node scripts/rig_spec.mjs --rig desktop-webcam --style duolingo-mascot --host "LingoOwl" --lang zh-en --out examples/duolingo-owl-streak-cam/rig_card.md
+node scripts/rig_spec.mjs --rig desktop-webcam --style duolingo-mascot --lighting warm-desk-lamp --host "LingoOwl" --lang zh-en --out examples/duolingo-owl-streak-cam/rig_card.md
 node scripts/shot_compiler.mjs --template duolingo-owl-streak-cam --duration 15 --engine kling --platform douyin --lang zh-en --out examples/duolingo-owl-streak-cam/storyboard.md
 node scripts/shot_compiler.mjs --template duolingo-owl-streak-cam --duration 15 --engine kling --platform douyin --json --out examples/duolingo-owl-streak-cam/prompts.json
 node scripts/drift_check.mjs --pack examples/duolingo-owl-streak-cam/prompts.json --engine kling --lang zh-en --out examples/duolingo-owl-streak-cam/drift_report.md
+node scripts/render_preview.mjs --spec examples/duolingo-owl-streak-cam/prompts.json --out-dir out/owl-streak
 ```

@@ -17,8 +17,9 @@
 ## Reproduce
 
 ```bash
-node scripts/rig_spec.mjs --rig handheld-selfie-irl --style duolingo-mascot --host "Lila" --lang zh-en --out examples/duolingo-chill-night-market/rig_card.md
+node scripts/rig_spec.mjs --rig handheld-selfie-irl --style duolingo-mascot --lighting night-market-lanterns --host "Lila" --lang zh-en --out examples/duolingo-chill-night-market/rig_card.md
 node scripts/shot_compiler.mjs --template duolingo-chill-night-market --duration 15 --engine seedance --platform douyin --lang zh-en --out examples/duolingo-chill-night-market/storyboard.md
 node scripts/shot_compiler.mjs --template duolingo-chill-night-market --duration 15 --engine seedance --platform douyin --json --out examples/duolingo-chill-night-market/prompts.json
 node scripts/drift_check.mjs --pack examples/duolingo-chill-night-market/prompts.json --engine seedance --lang zh-en --out examples/duolingo-chill-night-market/drift_report.md
+node scripts/render_preview.mjs --spec examples/duolingo-chill-night-market/prompts.json --out-dir out/night-market
 ```

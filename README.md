@@ -18,13 +18,14 @@ An Agent Skill (`SKILL.md`, reference playbooks, and offline CLI tools) for Clau
 
 ## Video examples
 
-Once installed in an AI coding agent, this skill maps any art style or storyline into a 15-second, four-shot vertical (`9:16`) livestream package across eight built-in casts (**Duolingo-inspired geometric owl & flat-3D cast**, **open-source mascots** `Linux Tux`, `CC0 Rust Ferris`, and `Godot Gear-Bot`, **Minecraft `8×8` Voxel Wuxia**, and **Sculpted-UGC Roblox R6**). Click any 256-color GIF below to play the `720×1280` H.264 MP4 with synthesized live room audio:
+Start with the owl webcam or night-market selfie. The webcam holds still while the owl reads chat; the handheld shot follows the skewer into focus without losing the host's expression. Click a GIF for the `720×1280` MP4. These are local animatics for judging framing, pacing and HUD placement, with synthesized sound rather than recorded dialogue.
 
-| Duolingo Owl · Douyin | Flat-3D Cast · Night Market | Tux + Ferris · X Dev Cam | Godot Bot · Kuaishou `[AF-C]` |
-| :---: | :---: | :---: | :---: |
-| <a href="examples/duolingo-owl-streak-cam/assets/duolingo_owl_streak_cam.mp4"><img src="examples/duolingo-owl-streak-cam/assets/duolingo_owl_streak_cam.gif" width="196" alt="Duolingo-inspired Green Owl Streak Cam 9:16 preview" /></a> | <a href="examples/duolingo-chill-night-market/assets/duolingo_chill_night_market.mp4"><img src="examples/duolingo-chill-night-market/assets/duolingo_chill_night_market.gif" width="196" alt="Flat-3D Cool Girl Night-Market Selfie 9:16 preview" /></a> | <a href="examples/tux-ferris-code-webcam/assets/tux_ferris_code_webcam.mp4"><img src="examples/tux-ferris-code-webcam/assets/tux_ferris_code_webcam.gif" width="196" alt="Linux Tux and Rust Ferris Deploy Webcam 9:16 preview" /></a> | <a href="examples/godot-bot-unboxing-af/assets/godot_bot_unboxing_af.mp4"><img src="examples/godot-bot-unboxing-af/assets/godot_bot_unboxing_af.gif" width="196" alt="Godot-inspired Blue Gear-Bot Unboxing 9:16 preview" /></a> |
-| **`8×8` Voxel · Wuxia Selfie** | **Roblox R6 · Sky-Obby PiP** | **Roblox DOORS · IG Selfie** | **Roblox 50/50 · Co-Host PK** |
-| <a href="examples/voxel-wuxia-sword-live/assets/voxel_wuxia_sword_live.mp4"><img src="examples/voxel-wuxia-sword-live/assets/voxel_wuxia_sword_live.gif" width="196" alt="Voxel 8x8x8 Wuxia Sword Selfie 9:16 preview" /></a> | <a href="examples/roblox-obby-rage-pip/assets/roblox_obby_rage_pip.mp4"><img src="examples/roblox-obby-rage-pip/assets/roblox_obby_rage_pip.gif" width="196" alt="Roblox Sky-Obby PiP 9:16 preview" /></a> | <a href="examples/roblox-doors-irl-selfie/assets/roblox_doors_irl_selfie.mp4"><img src="examples/roblox-doors-irl-selfie/assets/roblox_doors_irl_selfie.gif" width="196" alt="Roblox DOORS Corridor Selfie 9:16 preview" /></a> | <a href="examples/roblox-pet-hatch-pk/assets/roblox_pet_hatch_pk.mp4"><img src="examples/roblox-pet-hatch-pk/assets/roblox_pet_hatch_pk.gif" width="196" alt="Roblox 50/50 Co-Host PK 9:16 preview" /></a> |
+| Midnight streak check · Webcam | Chili skewer challenge · Phone selfie |
+| :---: | :---: |
+| <a href="examples/duolingo-owl-streak-cam/assets/duolingo_owl_streak_cam.mp4"><img src="examples/duolingo-owl-streak-cam/assets/duolingo_owl_streak_cam.gif" width="168" alt="LingoOwl at a warm desk with a boom mic and a 23:58 clock" /></a> | <a href="examples/duolingo-chill-night-market/assets/duolingo_chill_night_market.mp4"><img src="examples/duolingo-chill-night-market/assets/duolingo_chill_night_market.gif" width="168" alt="Lila holds a chili skewer toward the lens at a lantern-lit food stall" /></a> |
+| [MP4](examples/duolingo-owl-streak-cam/assets/duolingo_owl_streak_cam.mp4) · [Shot pack](examples/duolingo-owl-streak-cam/) | [MP4](examples/duolingo-chill-night-market/assets/duolingo_chill_night_market.mp4) · [Shot pack](examples/duolingo-chill-night-market/) |
+
+More examples: [Tux and Ferris dev cam](examples/tux-ferris-code-webcam/) · [Godot unboxing](examples/godot-bot-unboxing-af/) · [Voxel sword selfie](examples/voxel-wuxia-sword-live/) · [Roblox obby PiP](examples/roblox-obby-rage-pip/) · [Roblox DOORS](examples/roblox-doors-irl-selfie/) · [Roblox co-host PK](examples/roblox-pet-hatch-pk/).
 
 ## Scene boards and shot pacing
 
@@ -140,7 +141,7 @@ Prompting `"a livestream video with comments"` straight into a video model produ
 | [`hud_presets.mjs`](scripts/hud_presets.mjs) | `1080×1920` safe zones, comment styles, 2-slot gift combos, shopping/Q&A popups, PK bars, and heart palettes for `douyin`, `kuaishou`, `instagram`, `x`, `tiktok`, and `clean`. |
 | [`drift_check.mjs`](scripts/drift_check.mjs) | 8-gate Unicode-safe linter (`--prompt` or `--pack`) catching cinema crane drift, gibberish UI text, uncanny mannequin drift, T2V PiP melt, and Roblox five-finger/Lego leaks. |
 | [`render_preview.mjs`](scripts/render_preview.mjs) | Local soft-shadow + AO 3D & Post-HUD renderer (`720×1280` H.264 MP4, 256-color GIF, and full-width bilingual contact sheets). |
-| [`studio/index.html`](studio/index.html) | Browser / OBS Browser Source interactive HUD studio with 4 live `<canvas>` rigs, MP4 plate loader, popup triggers, and `#00FF00` chroma-key export. |
+| [`studio/index.html`](studio/index.html) | Preview the owl webcam and night-market clean plates, switch to three live canvas rigs, or load your own video and layer the HUD. Works as an OBS Browser Source. |
 
 [Camera rigs and optics](references/camera-rigs-and-optics.md) · [Style adapters matrix](references/style-adapters-matrix.md) · [Plot-to-livestream beats](references/plot-to-livestream-beats.md) · [Platform UI REA ledger](references/platform-ui-rea-ledger.md) · [Model prompt playbook](references/model-prompt-playbook.md) · [Drift fixes](references/rescue-and-anti-drift.md) · [8 story templates](references/viral-livestream-archetypes.md)
 

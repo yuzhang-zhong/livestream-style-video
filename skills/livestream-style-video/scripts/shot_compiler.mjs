@@ -43,26 +43,26 @@ export const TEMPLATES = {
     titleEn: "Feather-Green Owl Mascot Midnight Streak-Check Webcam Live",
     style: "duolingo-mascot",
     rig: "desktop-webcam",
-    lighting: "ring-rgb-studio",
+    lighting: "warm-desk-lamp",
     platform: "douyin",
     host: "LingoOwl",
     backdrop: "owl_studio",
     subjectEn:
-      "a plump, vibrant feather-green (#58CC02) Duolingo-inspired rounded geometric owl mascot streamer with a lime-green scalloped belly patch, golden-amber (#FFC800) two-part beak, oversized white pill-shaped eyes with thick floating green brow bars, wearing studio headphones behind a left-mounted matte-black condenser boom mic",
+      "LingoOwl, an original moss-green clay owl with a cream facial disc, dark amber pupils, one swept feather tuft, a small brass-colored beak, and charcoal headphones; walnut desk in front, a matte-black boom mic always on screen left and a small digital clock on screen right",
     subjectZh:
-      "饱满圆润的多邻国风翠羽绿(#58CC02)几何猫头鹰萌宠主播（浅绿扇纹肚皮、琥珀黄立体圆喙、超大号胶囊白眼仁配粗线条悬浮表情眉、头戴监听耳机），坐在左置哑光黑悬臂麦直播台后",
+      "原创苔绿色软陶猫头鹰 LingoOwl，奶油色面盘、深琥珀瞳孔、一撮侧翘头羽、小铜色鸟喙、炭灰色耳机；前景胡桃木桌，哑光黑悬臂麦始终在画面左侧，数字小钟在右侧",
     shots: [
       {
         role: "Hook / 午夜微笑查岗立Flag",
         durationSec: 3.5,
         actionEn:
-          "waves one plump green wing cheerfully toward the 0° monitor-top webcam while pointing the other wing at a glowing '23:58' desk flip-clock",
+          "gives the lens a short wing wave, with the 23:58 desk clock already visible on the right",
         actionZh:
-          "对着显示器顶端0°广角摄像头元气满满地挥动右侧翠绿圆翅膀打招呼，左翅指向桌面上显示「23:58」的发光翻页钟提醒打卡",
-        eyeLineEn: "sweet 0° direct webcam lens eye-contact with arched cheerful brow bars",
-        eyeLineZh: "弯起开心粗眉0°直视主摄像头温柔微笑催打卡",
-        cameraEn: "Locked 24mm monitor-top webcam at 6° downward tilt, crisp vibrant matte-clay studio lighting",
-        cameraZh: "锁死在显示器顶端的24mm广角摄像头，高饱和通透软陶棚拍布光",
+          "抬一侧翅膀朝镜头短短挥一下。画面右侧桌钟已经显示 23:58",
+        eyeLineEn: "makes direct 0° eye contact with the webcam",
+        eyeLineZh: "0°直视摄像头打招呼",
+        cameraEn: "Locked 24mm monitor-top webcam, tilted down 6°; keep the lamp, mic and clock visible",
+        cameraZh: "固定 24mm 显示器顶端机位、微俯 6°，让台灯、悬臂麦和桌钟都能入画",
         hailuoTag: "[Static shot]",
         sfxCue: "chime",
         sfx: "清脆打卡叮咚声 + 呆萌拍翅噗噗声",
@@ -73,43 +73,43 @@ export const TEMPLATES = {
         role: "Proof / 偏轴扫视借口弹幕眯眼",
         durationSec: 4.0,
         actionEn:
-          "leans closer to the desk mic and flicks its oversized pupils 15° right to read viewer excuses in live chat as its thick green brow bars lower into a suspicious squint",
+          "leans a little toward the mic, reads the monitor with a slow squint, and looks back at the lens",
         actionZh:
-          "圆滚滚的身子凑近悬臂麦，超大号黑瞳孔向右侧15°副屏扫视满屏『明天一定学』的借口弹幕，头顶粗绿眉缓缓压低成怀疑凝视",
+          "凑近一点悬臂麦，侧眼眯着看完副屏那句「明天一定学」，再转回镜头",
         eyeLineEn: "15° off-axis chat-monitor squint shifting slowly back toward 0° webcam",
         eyeLineZh: "15°偏轴半眯眼审视副屏弹幕，随即缓缓转回0°主镜头",
         cameraEn: "Identical locked 24mm webcam frame with green screen-glow reflection",
         cameraZh: "固定24mm桌面机位，副屏冷光映在圆润羽冠边缘",
-        hailuoTag: "[Push in]",
+        hailuoTag: "[Static shot]",
         sfxCue: "clack",
         sfx: "低沉审视嗡鸣音 + 密集弹幕滚动声",
         caption: "弹幕说『在忙着刷视频没空背单词』？我记本本上了",
-        hudPopup: "commerce_card"
+        hudPopup: "none"
       },
       {
         role: "Twist / 红光骤亮掏出365连胜火苗",
         durationSec: 4.0,
         actionEn:
-          "studio RGB rim-lights snap to dramatic crimson as the green owl raises a giant glowing orange '365 STREAK' flame trophy right up to the lens with intense V-angled brows",
+          "raises an amber flame-shaped streak trophy beside its face while the shelf light turns red; the wing visibly supports the base",
         actionZh:
-          "背景RGB灯带瞬间切换为压迫感红光，绿鸟主播双眉倒竖呈犀利V字，双翅猛地举起一枚发光的「365连胜火苗」奖牌怼到镜头前震慑全场",
-        eyeLineEn: "unblinking 0° extreme close-up lens stare behind the glowing flame icon",
-        eyeLineZh: "隔着熊熊燃烧的连胜火苗0°不眨眼怼脸凝视摄像头",
-        cameraEn: "Locked 24mm webcam shaking briefly from the trophy thump on the desk",
-        cameraZh: "24mm固定机位随奖牌砸桌产生真实高频微震",
-        hailuoTag: "[Shake, Push in]",
+          "书架灯转红，绿鸟用一侧翅膀托住底座，把琥珀色火苗奖牌举到脸旁边",
+        eyeLineEn: "holds a direct 0° stare; keep both eyes separate from the trophy",
+        eyeLineZh: "0°直视镜头，火苗不要遮住眼睛",
+        cameraEn: "Keep the same 24mm webcam framing; the prop rises, the camera does not push in",
+        cameraZh: "保持原来的固定 24mm 机位，道具抬起，镜头不推近",
+        hailuoTag: "[Static shot]",
         sfxCue: "siren",
         sfx: "压迫感重低音咚声 + 火苗燃起呼啸声",
         caption: "断签还是现在立刻学五分钟？看着我的眼睛回答！",
-        hudPopup: "gift_combo"
+        hudPopup: "none"
       },
       {
         role: "Payoff / 秒变星星眼拍翅撒花收尾",
         durationSec: 3.5,
         actionEn:
-          "the instant chat completes the lesson, studio lights flip back to sunny rainbow pastel as the owl hops happily flapping both wings with sparkly joyful eyes",
+          "breaks into crescent eyes and lifts both wings once, under the same warm desk lamp",
         actionZh:
-          "看到弹幕刷屏『已打卡保住连胜』瞬间，灯光秒回明快彩虹色，绿鸟一秒切换弯弯笑眼原地Q弹蹦跳拍翅庆祝",
+          "看到「已打卡」，绿鸟弯起眼睛，抬起两侧翅膀庆祝，台灯仍在原位",
         eyeLineEn: "15° happy check of streak counter back to 0° joyful wing-wave",
         eyeLineZh: "15°满意看一眼连胜后台，转回0°开心拍翅比心",
         cameraEn: "Locked 24mm studio webcam loop return",
@@ -130,14 +130,14 @@ export const TEMPLATES = {
     titleEn: "Duolingo-Style Geometric Cast Night-Market Chili Skewer Selfie",
     style: "duolingo-mascot",
     rig: "handheld-selfie-irl",
-    lighting: "night-neon-irl",
+    lighting: "night-market-lanterns",
     platform: "douyin",
     host: "Lila",
     backdrop: "night_market",
     subjectEn:
-      "a bold Duolingo-world-inspired flat-3D geometric character ('Lila') with a rounded matte-clay peach head, rosy circular blush cheeks, sculpted deep-violet bob hair with straight geometric bangs, oversized half-lidded expressive pill eyes, and a chunky lavender striped sweater, extending right pill-arm to hold an 18mm selfie gimbal",
+      "Lila, an original rounded clay character with a dark aubergine bob, a short side-swept fringe, a brass hair clip and lavender knitwear; half-lidded eyes sit flush with her face. Her right sleeve leads out toward the selfie camera, leaving the other hand free for the food",
     subjectZh:
-      "多邻国角色体系风格的扁平3D圆润几何酷妹「Lila」（柔和圆方粉肤头部配圆形珊瑚腮红、深紫几何齐刘海波波头、半耷拉死鱼眼大眼仁配紫粗眉、穿浅紫条纹宽松毛衣），右臂前伸一臂持18mm前置自拍云台",
+      "原创软陶角色 Lila，茄紫短波波头、斜刘海、小铜色发夹、淡紫针织衫，半垂眼皮贴合面部。右臂从画面边缘伸向自拍镜头，另一手拿食物",
     shots: [
       {
         role: "Hook / 死鱼眼酷妹夜市开播立Flag",
@@ -160,13 +160,13 @@ export const TEMPLATES = {
         role: "Proof / 微距怼脸展示红油辣串",
         durationSec: 4.0,
         actionEn:
-          "holds a bright-red chili skewer 20cm from the smartphone lens with her flat rounded left hand behind it so continuous autofocus locks onto the glistening spice coat",
+          "brings a chili-oil skewer toward the left side of the phone lens, holding the stick visibly at its base. The shot settles on the textured glaze without losing her face at screen right",
         actionZh:
-          "将裹满红亮辣椒油的烤串举到距镜头20厘米处，左手圆润手掌平摊在后方托底触发微距自动对焦",
+          "手握竹签底部，把红油烤串举近镜头左侧。对焦移到烤串表面，右侧仍看得清主播表情",
         eyeLineEn: "peeks around the foreground skewer into 0° lens to confirm focus lock",
         eyeLineZh: "从前景烤串旁探出齐刘海脑袋0°确认微距合焦清晰",
-        cameraEn: "Arm's-length 18mm selfie frame with crisp foreground macro focus pull",
-        cameraZh: "手持前置超广角近景微距锁死红油烤串",
+        cameraEn: "Same 18mm arm's-length selfie; brief autofocus settle motivated by the nearer skewer",
+        cameraZh: "维持同一个 18mm 手持机位；烤串靠近才触发短暂自动对焦",
         hailuoTag: "[Static shot]",
         sfxCue: "boing",
         sfx: "烤串滋滋冒油声 + 对焦清脆锁定音",
@@ -194,9 +194,9 @@ export const TEMPLATES = {
         role: "Payoff / 狂炫超大冰柠檬茶回血",
         durationSec: 3.5,
         actionEn:
-          "hugs an oversized yellow iced lemon-tea boba cup and gulps furiously through the straw while darting her eyes down 8° at the laughing chat stream",
+          "sips iced lemon tea with her free hand, glances down at chat, and looks back at the lens",
         actionZh:
-          "双手抱住超大杯黄色手打冰柠檬茶疯狂吨吨猛吸，眼神往下8°瞟向满屏刷『酷妹破防』的哈哈弹幕",
+          "用空出的一只手举起冰柠檬茶喝一口，下瞥弹幕，再看回镜头",
         eyeLineEn: "8° downward read of laughing danmaku returning to grumpy 0° glare",
         eyeLineZh: "下瞥手机弹幕区后给出委屈又嘴硬的0°凝视",
         cameraEn: "Stabilized 18mm night-market selfie close-up",
@@ -1104,7 +1104,7 @@ export function compileStoryboard(options = {}) {
 
     const baseWithSubject = { ...base, subjectEn: subjectAnchorEn, subjectZh: subjectAnchorZh };
 
-    const firstFramePromptEn = `9:16 vertical static keyframe, ${rigSpec.rig.lensEn}: ${subjectAnchorEn}, mid-setup before ${sh.actionEn}. ${rigSpec.lighting.promptEn}. Crisp room/world background, clean raw camera feed, zero UI text or watermarks.`;
+    const firstFramePromptEn = `9:16 vertical static keyframe, ${rigSpec.rig.lensEn}. Subject: ${subjectAnchorEn}. Set up the start of this beat: ${sh.actionEn}. ${rigSpec.lighting.promptEn}. Clean raw camera feed, zero UI text or watermarks.`;
     const firstFramePromptZh = `9:16竖屏首帧静态锚定图，${rigSpec.rig.lensZh}：${subjectAnchorZh}，处于「${sh.actionZh}」起始构图。${rigSpec.lighting.promptZh}。100%纯净无UI文字底片，零乱码弹幕，零水印。`;
 
     const i2vPromptEn = formatEngineCleanPromptEn(engine, rigSpec, baseWithSubject, sh);

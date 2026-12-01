@@ -10,18 +10,18 @@
       name: "抖音直播间",
       accent: "#FE2C55",
       hostName: "阿泽 Live",
-      hostSub: "本场点赞 18.6万",
+      hostSub: "直播中",
       followText: "关注",
       showFollow: true,
-      showTopGifters: true,
+      showTopGifters: false,
       showLivePill: false,
       storyRing: false,
       viewerText: "24.8K",
-      subRankChips: ["🔥 人气榜 No.3", "小时榜", "🎁 福袋 01:28"],
+      subRankChips: [],
       composerText: "说点什么…",
       chatRowMode: "bubble",
       badgeColor: "#3B82F6",
-      badgePrefix: "钻粉 Lv.",
+      badgePrefix: "",
       joinSamples: [
         "✨ [钻粉 Lv.16] 星河舰长 来了",
         "✨ [守护] 芝士小猫 乘坐星光进场",
@@ -36,7 +36,7 @@
         { user: "前排课代表", text: "前排打卡！这第一视角太稳了", lv: 14 },
         { user: "芝士小猫", text: "家人们注意看背景哈哈哈哈", lv: 9 },
         { user: "不吃香菜", text: "手掌托底对焦好真实！！", lv: 18 },
-        { user: "切片组就位", text: "录屏了录屏了，名场面预定！", lv: 26 }
+        { user: "夜猫子", text: "这会儿还没睡的有多少", lv: 26 }
       ]
     },
     kuaishou: {
@@ -176,6 +176,12 @@
     }
   };
 
+  const DEMO_PLATES = {
+    "duolingo-owl": { src: "./plates/owl-webcam.webm", host: "LingoOwl" },
+    "night-market": { src: "./plates/night-market.webm", host: "Lila" }
+  };
+  let uploadedPlateUrl = null;
+
   const state = {
     platform: "douyin",
     scene: "duolingo-owl",
@@ -227,6 +233,7 @@
     plateCanvas: document.getElementById("live-plate-canvas"),
     pipCanvas: document.getElementById("pip-canvas"),
     videoPlate: document.getElementById("custom-video-plate"),
+    plateStatus: document.getElementById("plate-status"),
     telemetry: document.getElementById("telemetry-box"),
     chatInput: document.getElementById("custom-chat-input")
   };
@@ -301,9 +308,10 @@
     const cfg = PLATFORMS[platformId] || PLATFORMS.douyin;
     document.documentElement.style.setProperty("--accent", cfg.accent);
 
-    els.hostAvatar.textContent = cfg.hostName.replace(/^@/, "").slice(0, 1).toUpperCase();
+    const host = state.chromaMode === "demo" ? DEMO_PLATES[state.scene].host : cfg.hostName;
+    els.hostAvatar.textContent = host.replace(/^@/, "").slice(0, 1).toUpperCase();
     els.hostAvatar.classList.toggle("story-ring", Boolean(cfg.storyRing));
-    els.hostName.textContent = cfg.hostName;
+    els.hostName.textContent = host;
     els.hostLikes.textContent = cfg.hostSub;
     els.followPill.textContent = cfg.followText;
     els.followPill.style.display = cfg.showFollow ? "inline-block" : "none";
@@ -465,24 +473,54 @@
     spawnHeartBurst(3);
   });
 
+  function clearVideoPlate() {
+    els.videoPlate.pause();
+    els.videoPlate.removeAttribute("src");
+    els.videoPlate.load();
+    els.videoPlate.style.display = "none";
+    els.plateStatus.hidden = true;
+    if (uploadedPlateUrl) URL.revokeObjectURL(uploadedPlateUrl);
+    uploadedPlateUrl = null;
+  }
+
+  function playPlate(src) {
+    els.cleanPlateBg.className = "clean-plate-bg";
+    els.plateCanvas.style.display = "none";
+    els.videoPlate.src = src;
+    els.videoPlate.style.display = "block";
+    els.plateStatus.textContent = "正在加载预演…";
+    els.plateStatus.hidden = false;
+    els.videoPlate.play().catch((error) => {
+      if (error.name === "AbortError" || els.videoPlate.getAttribute("src") !== src) return;
+      els.plateStatus.textContent = "无法播放这段底片。请切换示例或载入另一个视频。";
+    });
+  }
+
+  els.videoPlate.addEventListener("playing", () => { els.plateStatus.hidden = true; });
+
   document.getElementById("video-file-input").addEventListener("change", (ev) => {
     const file = ev.target.files && ev.target.files[0];
     if (!file) return;
+    clearVideoPlate();
     state.chromaMode = "video";
-    els.cleanPlateBg.className = "clean-plate-bg";
-    els.plateCanvas.style.display = "none";
-    els.videoPlate.src = URL.createObjectURL(file);
-    els.videoPlate.style.display = "block";
-    els.videoPlate.play();
-    updateTelemetry();
+    uploadedPlateUrl = URL.createObjectURL(file);
+    playPlate(uploadedPlateUrl);
+    ev.target.value = "";
+    document.querySelectorAll("[data-set-scene]").forEach((btn) => btn.classList.remove("active"));
+    setPlatform(state.platform);
   });
 
   function setScene(sceneId) {
+    clearVideoPlate();
     state.scene = sceneId;
-    state.chromaMode = "none";
-    els.cleanPlateBg.className = "clean-plate-bg";
-    els.videoPlate.style.display = "none";
-    els.plateCanvas.style.display = "block";
+    const demo = DEMO_PLATES[sceneId];
+    state.chromaMode = demo ? "demo" : "none";
+    if (demo) {
+      playPlate(demo.src);
+    } else {
+      els.cleanPlateBg.className = "clean-plate-bg";
+      els.plateCanvas.style.display = "block";
+    }
     document.querySelectorAll("[data-set-scene]").forEach((btn) => {
       btn.classList.toggle("active", btn.dataset.setScene === sceneId);
     });
@@ -490,7 +528,7 @@
       state.pipVisible = true;
       els.pipBox.classList.add("visible");
     }
-    updateTelemetry();
+    setPlatform(state.platform);
   }
 
   document.querySelectorAll("[data-set-scene]").forEach((btn) => {
@@ -498,19 +536,19 @@
   });
 
   document.getElementById("btn-bg-green").addEventListener("click", () => {
+    clearVideoPlate();
     state.chromaMode = "green";
     els.cleanPlateBg.className = "clean-plate-bg chroma-green";
     els.plateCanvas.style.display = "none";
-    els.videoPlate.style.display = "none";
     document.querySelectorAll("[data-set-scene]").forEach((b) => b.classList.remove("active"));
     updateTelemetry();
   });
 
   document.getElementById("btn-bg-checker").addEventListener("click", () => {
+    clearVideoPlate();
     state.chromaMode = "checker";
     els.cleanPlateBg.className = "clean-plate-bg chroma-checker";
     els.plateCanvas.style.display = "none";
-    els.videoPlate.style.display = "none";
     document.querySelectorAll("[data-set-scene]").forEach((b) => b.classList.remove("active"));
     updateTelemetry();
   });
@@ -744,127 +782,6 @@
         ctx.arc(0, -22, 8, 0.15, Math.PI - 0.15);
         ctx.stroke();
         ctx.restore();
-      } else {
-        // Default: Duolingo-Inspired Feather-Green Owl Mascot (LingoOwl) 24mm Studio Stream!
-        const gRoom = ctx.createLinearGradient(0, 0, 0, H);
-        gRoom.addColorStop(0, "#141c34");
-        gRoom.addColorStop(0.6, "#223052");
-        gRoom.addColorStop(1, "#090d16");
-        ctx.fillStyle = gRoom;
-        ctx.fillRect(0, 0, W, H);
-
-        // Feather-Green & Gold Studio Neon Accents
-        ctx.strokeStyle = "#58cc02";
-        ctx.lineWidth = 6;
-        ctx.shadowColor = "#58cc02";
-        ctx.shadowBlur = 16;
-        ctx.beginPath();
-        ctx.moveTo(48, 168);
-        ctx.lineTo(48, 365);
-        ctx.stroke();
-        ctx.strokeStyle = "#ffc800";
-        ctx.shadowColor = "#ffc800";
-        ctx.beginPath();
-        ctx.moveTo(342, 178);
-        ctx.lineTo(342, 372);
-        ctx.stroke();
-        ctx.shadowBlur = 0;
-
-        // Sleek Studio Desk
-        ctx.fillStyle = "#e2e8f0";
-        roundRect(ctx, 20, 508, W - 40, 118, 14);
-        ctx.fill();
-
-        const bounce = Math.sin(t * 2.6) * 4.5;
-        const ox = W / 2, oy = 382 + bounce;
-
-        // Plump Feather-Green Owl Body (#58CC02) + Ear Tufts
-        ctx.fillStyle = "#58cc02";
-        roundRect(ctx, ox - 88, oy - 96, 176, 206, 76);
-        ctx.fill();
-        ctx.beginPath();
-        ctx.moveTo(ox - 58, oy - 86);
-        ctx.lineTo(ox - 92, oy - 122);
-        ctx.lineTo(ox - 24, oy - 94);
-        ctx.fill();
-        ctx.beginPath();
-        ctx.moveTo(ox + 58, oy - 86);
-        ctx.lineTo(ox + 92, oy - 122);
-        ctx.lineTo(ox + 24, oy - 94);
-        ctx.fill();
-
-        // Waving Left Wing + Right Wing Holding 365 Streak Flame
-        const wave = Math.sin(t * 4.2) * 10;
-        roundRect(ctx, ox - 118, oy - 24 + wave, 38, 88, 19);
-        ctx.fill();
-        roundRect(ctx, ox + 80, oy - 24 - wave, 38, 88, 19);
-        ctx.fill();
-
-        // Lime-Chartreuse Scalloped Belly (#89E219)
-        ctx.fillStyle = "#89e219";
-        ctx.beginPath();
-        ctx.ellipse(ox, oy + 48, 58, 52, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = "#3ea004";
-        ctx.lineWidth = 4;
-        for (const sx of [-24, 0, 24]) {
-          ctx.beginPath();
-          ctx.arc(ox + sx, oy + (sx === 0 ? 52 : 36), 10, 0.15, Math.PI - 0.15);
-          ctx.stroke();
-        }
-
-        // Giant Twin-Pill White Eye Masks + Glossy Tracking Pupils
-        const glanceChat = (t % 5.0) > 3.5;
-        const shiftX = glanceChat ? 6 : 0;
-        ctx.fillStyle = "#ffffff";
-        roundRect(ctx, ox - 64, oy - 68, 58, 68, 28);
-        ctx.fill();
-        roundRect(ctx, ox + 6, oy - 68, 58, 68, 28);
-        ctx.fill();
-
-        for (const ex of [ox - 35, ox + 35]) {
-          ctx.fillStyle = "#182226";
-          ctx.beginPath();
-          ctx.arc(ex + shiftX, oy - 34, 15, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = "#ffffff";
-          ctx.beginPath();
-          ctx.arc(ex + shiftX - 5, oy - 40, 5.5, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        // Bold Expressive Green Brow Bars
-        ctx.fillStyle = "#3ea004";
-        roundRect(ctx, ox - 66, oy - 82, 58, 14, 7);
-        ctx.fill();
-        roundRect(ctx, ox + 8, oy - 82, 58, 14, 7);
-        ctx.fill();
-
-        // 2-Part Amber-Gold Beak (#FFC800 + #FF9600)
-        ctx.fillStyle = "#ffc800";
-        roundRect(ctx, ox - 20, oy - 12, 40, 22, 11);
-        ctx.fill();
-        ctx.fillStyle = "#ff9600";
-        roundRect(ctx, ox - 13, oy + 6, 26, 14, 7);
-        ctx.fill();
-
-        // Stubby Amber Feet
-        roundRect(ctx, ox - 52, oy + 102, 36, 16, 8);
-        ctx.fill();
-        roundRect(ctx, ox + 16, oy + 102, 36, 16, 8);
-        ctx.fill();
-
-        // Locked Screen-Left Condenser Boom Mic
-        ctx.strokeStyle = "#334155";
-        ctx.lineWidth = 10;
-        ctx.lineCap = "round";
-        ctx.beginPath();
-        ctx.moveTo(14, 520);
-        ctx.lineTo(106, 434);
-        ctx.stroke();
-        ctx.fillStyle = "#0f172a";
-        roundRect(ctx, 96, 404, 32, 48, 15);
-        ctx.fill();
       }
     }
 
@@ -899,8 +816,6 @@
     requestAnimationFrame(renderLivePlates);
   }
 
-  // Initialize default Douyin state + live canvas + initial heart burst
-  setPlatform("douyin");
-  spawnHeartBurst(5);
+  setScene(state.scene);
   requestAnimationFrame(renderLivePlates);
 })();
