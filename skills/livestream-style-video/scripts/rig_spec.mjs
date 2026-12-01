@@ -156,15 +156,15 @@ export const STYLE_ADAPTERS = {
   },
   "duolingo-mascot": {
     labelEn: "Duolingo-Inspired Rounded Geometric Mascot & Bold Cast Style",
-    labelZh: "多邻国风高饱和圆润几何萌宠 / 扁平 3D 角色直播画风",
+    labelZh: "多邻国风圆润几何萌宠 / 扁平 3D 角色直播画风",
     geometryLockEn:
-      "vibrant flat-shaded 3D rounded geometric mascot & bold world-character aesthetic: plump pill-and-sphere silhouette, feather-green (#58CC02) / beak-amber (#FFC800) / berry-violet (#CE82FF) matte-clay palette, oversized expressive white pill-shaped eyes with crisp pupils and thick floating geometric eyebrow bars, bouncy squash-and-stretch wing/flipper/pill-arm gestures, zero uncanny human skin pores or mannequin proportions",
+      "original rounded geometric character with a clear silhouette, a muted matte-clay palette, eyes and lids integrated into the face, and small readable expressions; wings or mitten hands visibly support any lifted prop. Keep the face and the key prop in separate parts of the vertical frame",
     geometryLockZh:
-      "高饱和多邻国风圆润几何萌宠与扁平3D角色美学：饱满胶囊球体几何比例、翠羽绿(#58CC02)/琥珀黄(#FFC800)/莓果紫(#CE82FF)哑光软陶质感、超大号胶囊白眼仁配灵动瞳孔与粗线条悬浮表情眉、Q弹翅膀/圆润几何短臂互动，彻底杜绝恐怖谷假人比例与写实毛孔",
+      "原创圆润几何角色，剪影清楚，低饱和哑光软陶质感；眼睛和眼皮贴合面部，小幅表情也能看清。拿起道具时，翅膀或圆手要托住它。竖屏内让脸和主要道具各有位置，互不遮挡",
     antiDriftNegativeEn:
-      "uncanny valley mannequin face, realistic human nose/ears/pores, creepy bald plastic doll, desaturated muddy colors, sharp realistic bird feathers/talons, official trademarked brand wordmarks, burned-in gibberish UI text",
+      "uncanny valley mannequin face, plastic highlights, bulging plastic eyes, floating eyebrows, unsupported props, realistic human pores, sharp realistic bird feathers/talons, official trademarked brand wordmarks, burned-in gibberish UI text",
     antiDriftNegativeZh:
-      "恐怖谷光头假人模型，写实真人鼻耳毛孔，阴暗脏污色调，写实尖锐鸟喙利爪，官方品牌字标水印，画面内烘死的乱码弹幕UI"
+      "恐怖谷假人脸，塑料反光，突出的塑料眼球，悬空眉毛，道具脱手悬浮，写实毛孔，写实尖锐鸟喙利爪，官方品牌字标，画面内烘死的乱码弹幕UI"
   },
   "opensource-mascot": {
     labelEn: "Iconic Open-Source Character IPs (Linux Tux, Rust Ferris CC0, Godot Bot MIT)",
@@ -240,6 +240,12 @@ export const LIGHTING_PRESETS = {
     labelZh: "夜市/街头霓虹环境光 + 手机屏幕近距冷白面部补光",
     promptEn: "vibrant night-street neon signage bokeh in mid-ground, cool-white smartphone screen glow illuminating the host's face from arm's length, natural night auto-ISO texture",
     promptZh: "中景街头霓虹灯牌流光溢彩，一臂距离的手机屏幕冷白光自然照亮主播面部，真实夜间手机自动曝光质感"
+  },
+  "night-market-lanterns": {
+    labelEn: "Warm Market Lanterns + Soft Phone Fill",
+    labelZh: "暖色夜市灯笼 + 手机屏幕补光",
+    promptEn: "warm paper lanterns above an occupied food stall with timber counters and wet stone at different depths, weak neutral phone-screen fill, web-scale smartphone autofocus with the host's face still readable when the food comes closer",
+    promptZh: "暖色纸灯笼照亮有人使用的夜市摊位，木台和湿石地面分出前后层次；手机屏幕只做轻微中性补光。烤串靠近时前置镜头短暂拉焦，主播的脸仍可读"
   },
   "warm-desk-lamp": {
     labelEn: "Cozy Late-Night Warm Desk Lamp + Cool Monitor Spill",

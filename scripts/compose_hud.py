@@ -19,13 +19,12 @@ import os
 import shutil
 import subprocess
 import sys
+from functools import lru_cache
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 FONT_CANDIDATES_CJK = [
-    "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc",
     "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
     "/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc",
-    "C:/Windows/Fonts/msyhbd.ttc",
     "C:/Windows/Fonts/msyh.ttc",
     "/System/Library/Fonts/PingFang.ttc",
 ]
@@ -37,13 +36,14 @@ FONT_CANDIDATES_MONO = [
 ]
 
 
+@lru_cache(maxsize=64)
 def load_font(size: int, mono: bool = False):
     candidates = (FONT_CANDIDATES_MONO + FONT_CANDIDATES_CJK) if mono else FONT_CANDIDATES_CJK
     for p in candidates:
         if os.path.exists(p):
             try:
                 return ImageFont.truetype(p, size)
-            except Exception:
+            except OSError:
                 pass
     return ImageFont.load_default()
 
@@ -61,7 +61,9 @@ def fit_text_px(draw: ImageDraw.ImageDraw, txt: str, font, max_px: int) -> str:
         return txt
     ell = "…"
     out = txt
-    while len(out) > 1 and text_w(draw, out + ell, font) > max_px:
+    if text_w(draw, ell, font) > max_px:
+        return ""
+    while out and text_w(draw, out + ell, font) > max_px:
         out = out[:-1]
     return out + ell
 
@@ -156,11 +158,11 @@ def overlay_platform_hud(
         tdraw.text((px_pos + int(14 * s), py_pos + ph - int(19 * s)), "PiP CAM", font=f_mono, fill=(125, 211, 252, 255))
         img = Image.alpha_composite(img, tag_layer)
 
-    if platform == "clean" or platform == "off":
+    if platform in ("clean", "off") or hud_meta.get("enabled") is False:
         return img
 
     # Scrims for WCAG contrast
-    scrim = make_scrim(w, h, int(122 * s), 148, int(258 * s), 192)
+    scrim = make_scrim(w, h, int(100 * s), 134, int(194 * s), 205)
     img = Image.alpha_composite(img, scrim)
     overlay = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     d = ImageDraw.Draw(overlay)
@@ -223,53 +225,40 @@ def overlay_platform_hud(
         use_zh_ui = is_zh and platform != "tiktok"
         fol_txt = "+ 关注" if (platform == "kuaishou" and use_zh_ui) else ("关注" if use_zh_ui else "+ Follow")
         fol_w = text_w(d, fol_txt, f_xs) + int(14 * s)
-        sub_txt = (
-            "热力 9.8万" if (platform == "kuaishou" and use_zh_ui)
-            else ("本场赞 18.6万" if use_zh_ui else "Likes 42.1K")
-        )
+        sub_txt = "直播中" if use_zh_ui else "LIVE"
         disp_host = fit_text_px(d, host_name, f_sm, int(88 * s))
         text_col_w = max(text_w(d, disp_host, f_sm), text_w(d, sub_txt, f_xs))
-        cap_w = min(int(206 * s), max(int(170 * s), int(38 * s) + text_col_w + fol_w + int(14 * s)))
+        cap_w = int(52 * s) + text_col_w + fol_w
         cap_h = int(36 * s)
         d.rounded_rectangle([pad_x, top_y, pad_x + cap_w, top_y + cap_h], radius=int(18 * s), fill=(8, 12, 22, 176))
         av_r = int(13 * s)
-        d.ellipse([pad_x + int(4 * s), top_y + int(4 * s), pad_x + int(4 * s) + av_r * 2, top_y + int(4 * s) + av_r * 2], fill=(56, 189, 248, 255))
-        d.text((pad_x + int(11 * s), top_y + int(7 * s)), host_name[:1].upper(), font=f_sm, fill=(15, 23, 42, 255))
+        av_color = {"LingoOwl": (96, 123, 80, 255), "Lila": (104, 78, 111, 255)}.get(host_name, (75, 87, 107, 255))
+        av_cx, av_cy = pad_x + int(17 * s), top_y + int(17 * s)
+        d.ellipse([av_cx - av_r, av_cy - av_r, av_cx + av_r, av_cy + av_r], fill=av_color)
+        d.text((av_cx, av_cy), host_name[:1].upper(), font=f_md, anchor="mm", fill=(255, 246, 232, 255))
 
         d.text((pad_x + int(34 * s), top_y + int(3 * s)), disp_host, font=f_sm, fill=(255, 255, 255, 255))
-        d.text((pad_x + int(34 * s), top_y + int(18 * s)), sub_txt, font=f_xs, fill=(203, 213, 225, 235))
+        dot_x, dot_y = pad_x + int(34 * s), top_y + int(25 * s)
+        d.ellipse([dot_x, dot_y - 2 * s, dot_x + 4 * s, dot_y + 2 * s], fill=pal["accent"])
+        d.text((dot_x + int(8 * s), dot_y), sub_txt, font=f_xs, anchor="lm", fill=(243, 230, 231, 255))
 
         fx0 = pad_x + cap_w - fol_w - int(5 * s)
-        d.rounded_rectangle([fx0, top_y + int(5 * s), fx0 + fol_w, top_y + cap_h - int(5 * s)], radius=int(12 * s), fill=pal["accent"])
+        d.rounded_rectangle([fx0, top_y + int(5 * s), fx0 + fol_w, top_y + cap_h - int(5 * s)], radius=int(12 * s), fill=(51, 45, 54, 235))
         d.text((fx0 + int(7 * s), top_y + int(8 * s)), fol_txt, font=f_xs, fill=(255, 255, 255, 255))
 
-        # Top-right viewer pill + 2 mini rank dots
-        vp_w = text_w(d, viewer_str, f_xs) + int(16 * s)
+        # Viewer count with an eye glyph rather than unlabeled rank dots.
+        vp_w = text_w(d, viewer_str, f_xs) + int(30 * s)
         vx0 = w - pad_x - int(24 * s) - vp_w
-        for gi, gcol in enumerate([(250, 204, 21, 245), (148, 163, 184, 245)]):
-            gx = vx0 - int((2 - gi) * 20 * s)
-            if gx > pad_x + cap_w + int(4 * s):
-                d.ellipse([gx, top_y + int(7 * s), gx + int(18 * s), top_y + int(25 * s)], fill=gcol)
-        d.rounded_rectangle([vx0, top_y + int(5 * s), vx0 + vp_w, top_y + int(29 * s)], radius=int(12 * s), fill=(0, 0, 0, 118))
-        d.text((vx0 + int(8 * s), top_y + int(9 * s)), viewer_str, font=f_xs, fill=(255, 255, 255, 255))
+        cy = top_y + int(17 * s)
+        d.rounded_rectangle([vx0, cy - 12 * s, vx0 + vp_w, cy + 12 * s], radius=int(12 * s), fill=(10, 10, 15, 162))
+        d.ellipse([vx0 + 8 * s, cy - 3.5 * s, vx0 + 20 * s, cy + 3.5 * s],
+                  outline=(245, 239, 238, 255), width=max(1, round(s)))
+        d.ellipse([vx0 + 12.5 * s, cy - 1.5 * s, vx0 + 15.5 * s, cy + 1.5 * s], fill=(245, 239, 238, 255))
+        d.text((vx0 + int(24 * s), cy), viewer_str, font=f_xs, anchor="lm", fill=(255, 255, 255, 255))
         cx_close = w - pad_x - int(10 * s)
         cy_close = top_y + int(17 * s)
         d.ellipse([cx_close - int(9 * s), cy_close - int(9 * s), cx_close + int(9 * s), cy_close + int(9 * s)], fill=(0, 0, 0, 108))
         draw_close_x(d, cx_close, cy_close, 4.0 * s, width=max(1, int(1.8 * s)))
-
-        # Sub-rank chips row
-        sub_y = top_y + cap_h + int(6 * s)
-        chips = (
-            ["红心热力榜", "快币红包 00:45"] if (platform == "kuaishou" and use_zh_ui)
-            else (["Weekly Rank #5", "Treasure 00:58"] if platform == "tiktok"
-            else (["人气榜 No.3", "福袋 01:28"] if use_zh_ui else ["Top #3", "Lucky Bag 01:28"]))
-        )
-        cx_cur = pad_x
-        for ch in chips:
-            cw = text_w(d, ch, f_xs) + int(16 * s)
-            d.rounded_rectangle([cx_cur, sub_y, cx_cur + cw, sub_y + int(20 * s)], radius=int(10 * s), fill=(0, 0, 0, 102))
-            d.text((cx_cur + int(8 * s), sub_y + int(3 * s)), ch, font=f_xs, fill=(241, 245, 249, 240))
-            cx_cur += cw + int(6 * s)
 
     # 2. Rig-Specific Viewfinder / PK Tug-of-War Bar Overlays
     if rig == "overhead-showcase-rig" and shot_idx == 1:
@@ -320,25 +309,27 @@ def overlay_platform_hud(
         (151, 205, 118, 255),
         (53, 177, 209, 255),
     ]
-    active_popup = hud_meta.get("activePopup", "join_toast")
+    active_popup = hud_meta.get("activePopup", "none")
+    if (active_popup == "join_toast" and phase > 0.68) or (active_popup in ("gift_combo", "gift_combo_peak") and not 0.22 <= phase < 0.94):
+        active_popup = "none"
     by_bar = h - int(44 * s)
     heart_layer = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     hd = ImageDraw.Draw(heart_layer)
     heart_cols = (
         periscope_cols if platform == "x"
-        else [(pal["accent"][0], pal["accent"][1], pal["accent"][2], 235), (251, 113, 133, 235), (250, 204, 21, 225), (192, 132, 252, 230)]
+        else [(pal["accent"][0], pal["accent"][1], pal["accent"][2], 235), (251, 113, 133, 235), (254, 185, 161, 225)]
     )
-    num_hearts = 6 if hud_meta.get("heartBurstIntensity") == "high" else 4
+    num_hearts = (6 if platform == "x" else 4) if hud_meta.get("heartBurstIntensity") == "high" else 2
     hx_anchor = w - pad_x - int(15 * s)
-    hy_anchor = (h - int(184 * s)) if (active_popup == "commerce_card" and platform in ("douyin", "kuaishou", "tiktok")) else (by_bar - int(8 * s))
+    hy_anchor = (h - int(143 * s)) if (active_popup == "commerce_card" and platform in ("douyin", "kuaishou", "tiktok")) else (by_bar - int(8 * s))
     for hi in range(num_hearts):
         p_h = (phase + hi / float(num_hearts)) % 1.0
-        sway = math.sin(p_h * math.pi * 2.2 + hi * 1.7) * (12.0 * s)
-        hy = hy_anchor - p_h * (165.0 * s)
+        sway = math.sin(p_h * math.pi * 2.2 + hi * 1.7) * (7.0 * s)
+        hy = hy_anchor - p_h * (119.0 * s)
         alpha_scale = math.sin(p_h * math.pi)
         hc = heart_cols[hi % len(heart_cols)]
-        hr = (5.5 + (hi % 3) * 1.8) * s * (0.7 + 0.35 * alpha_scale)
-        draw_heart(hd, hx_anchor + sway, hy, hr, (hc[0], hc[1], hc[2], int(230 * alpha_scale)))
+        hr = (4.7 + (hi % 3) * 1.5) * s * (0.7 + 0.35 * alpha_scale)
+        draw_heart(hd, hx_anchor + sway, hy, hr, (hc[0], hc[1], hc[2], int(192 * alpha_scale)))
     img = Image.alpha_composite(img, heart_layer)
 
     # 4. Active Interactive Popups (Gift Combo / Live Shopping Card / Instagram Q&A)
@@ -353,35 +344,32 @@ def overlay_platform_hud(
         combo_str = f"x{combo_now}"
         combo_w = text_w(d, combo_str, f_xl)
         text_block_w = max(text_w(d, sender_str, f_xs), text_w(d, gift_line, f_xs))
-        gy = int(378 * s)
+        gy = by_bar - int(151 * s)
         gw = min(w - 2 * pad_x - int(24 * s), max(int(208 * s), int(46 * s) + text_block_w + combo_w + int(20 * s)))
         gh = int(38 * s)
-        d.rounded_rectangle([pad_x, gy, pad_x + gw, gy + gh], radius=int(19 * s), fill=(15, 23, 42, 218), outline=pal["accent"], width=max(1, int(1.5 * s)))
-        d.ellipse([pad_x + int(4 * s), gy + int(4 * s), pad_x + int(34 * s), gy + int(34 * s)], fill=(250, 204, 21, 255))
+        d.rounded_rectangle([pad_x, gy, pad_x + gw, gy + gh], radius=int(13 * s), fill=(24, 18, 19, 222))
+        d.ellipse([pad_x + int(4 * s), gy + int(4 * s), pad_x + int(34 * s), gy + int(34 * s)], fill=(246, 189, 107, 255))
         d.text((pad_x + int(12 * s), gy + int(9 * s)), "★", font=f_md, fill=(15, 23, 42, 255))
         d.text((pad_x + int(40 * s), gy + int(4 * s)), sender_str, font=f_xs, fill=(253, 224, 71, 255))
         d.text((pad_x + int(40 * s), gy + int(19 * s)), gift_line, font=f_xs, fill=(255, 255, 255, 245))
         d.text((pad_x + gw - combo_w - int(10 * s), gy + int(7 * s)), combo_str, font=f_xl, fill=(253, 224, 71, 255))
 
     elif active_popup == "commerce_card" and platform in ("douyin", "kuaishou", "tiktok"):
-        cw_card, ch_card = int(106 * s), int(116 * s)
+        cw_card, ch_card = int(106 * s), int(70 * s)
         cx0 = w - pad_x - cw_card
-        cy0 = h - int(174 * s)
-        d.rounded_rectangle([cx0, cy0, cx0 + cw_card, cy0 + ch_card], radius=int(11 * s), fill=(255, 255, 255, 246))
+        cy0 = by_bar - int(82 * s)
+        d.rounded_rectangle([cx0, cy0, cx0 + cw_card, cy0 + ch_card], radius=int(11 * s), fill=(253, 245, 241, 252))
         badge_t = "讲解中" if use_zh_popup else "PINNED"
         bw_tag = text_w(d, badge_t, f_xs) + int(10 * s)
-        d.rounded_rectangle([cx0 + int(6 * s), cy0 + int(6 * s), cx0 + int(6 * s) + bw_tag, cy0 + int(21 * s)], radius=int(4 * s), fill=pal["accent"])
+        d.rounded_rectangle([cx0 + int(6 * s), cy0 + int(6 * s), cx0 + int(6 * s) + bw_tag, cy0 + int(21 * s)], radius=int(4 * s), fill=(143, 37, 59, 255))
         d.text((cx0 + int(11 * s), cy0 + int(7 * s)), badge_t, font=f_xs, fill=(255, 255, 255, 255))
-        d.rounded_rectangle([cx0 + int(6 * s), cy0 + int(25 * s), cx0 + cw_card - int(6 * s), cy0 + int(68 * s)], radius=int(7 * s), fill=(254, 226, 226, 255))
-        draw_heart(d, cx0 + cw_card / 2, cy0 + int(47 * s), 11 * s, pal["accent"])
         raw_item_t = hud_meta.get("commerceItemZh" if use_zh_popup else "commerceItemEn") or ("1号福利链接" if use_zh_popup else "Link #1 Deal")
         item_t = fit_text_px(d, raw_item_t, f_xs, cw_card - int(12 * s))
-        d.text((cx0 + int(6 * s), cy0 + int(72 * s)), item_t, font=f_xs, fill=(15, 23, 42, 255))
-        d.text((cx0 + int(6 * s), cy0 + int(91 * s)), "¥39.9" if use_zh_popup else "$24", font=f_md, fill=(225, 29, 72, 255))
-        cta_t = "抢" if use_zh_popup else "Buy"
+        d.text((cx0 + int(8 * s), cy0 + int(25 * s)), item_t, font=f_xs, fill=(43, 26, 31, 255))
+        cta_t = "详情" if use_zh_popup else "Details"
         cta_w = max(int(28 * s), text_w(d, cta_t, f_xs) + int(12 * s))
-        d.rounded_rectangle([cx0 + cw_card - cta_w - int(6 * s), cy0 + int(89 * s), cx0 + cw_card - int(6 * s), cy0 + int(109 * s)], radius=int(5 * s), fill=(225, 29, 72, 255))
-        d.text((cx0 + cw_card - cta_w, cy0 + int(92 * s)), cta_t, font=f_xs, fill=(255, 255, 255, 255))
+        d.rounded_rectangle([cx0 + cw_card - cta_w - int(6 * s), cy0 + int(45 * s), cx0 + cw_card - int(6 * s), cy0 + int(64 * s)], radius=int(5 * s), fill=(143, 37, 59, 255))
+        d.text((cx0 + cw_card - cta_w / 2 - int(6 * s), cy0 + 54.5 * s), cta_t, font=f_xs, anchor="mm", fill=(255, 255, 255, 255))
 
     elif active_popup == "qa_pinned" and platform == "instagram":
         qx0, qy0, qx1, qy1 = pad_x, int(386 * s), w - int(54 * s), int(442 * s)
@@ -392,22 +380,19 @@ def overlay_platform_hud(
         d.text((qx0 + int(10 * s), qy0 + int(23 * s)), q_body, font=f_sm, fill=(15, 23, 42, 255))
 
     # 5. Join Ribbon + Scrolling Comment Feed Stack (with pixel-fitted text & Kuaishou combo pills!)
-    comments = hud_meta.get("commentsZh" if is_zh else "commentsEn") or [
-        {"user": "kai_live", "text": "Wait look right behind you!!", "lv": 14},
-        {"user": "momo_07", "text": "No way this is unscripted!", "lv": 19},
-        {"user": "clip_pro", "text": "Instant hall of fame clip!", "lv": 25},
-    ]
+    comments = hud_meta.get("commentsZh" if is_zh else "commentsEn", [])
 
     chat_layer = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     cd = ImageDraw.Draw(chat_layer)
-    base_chat_y = h - int(62 * s)
-    row_h = int(27 * s)
-    scroll_px = int(phase * row_h * 0.42)
+    base_chat_y = h - int(55 * s)
+    row_h = int(23 * s)
+    scroll_px = int(phase * row_h * 0.31)
 
     max_pill_w = w - pad_x - (int(124 * s) if active_popup == "commerce_card" and platform in ("douyin", "kuaishou", "tiktok") else int(52 * s))
-    for idx_c, c_item in enumerate(reversed(comments[:3])):
-        ry = base_chat_y - (idx_c + 1) * (row_h + int(4 * s)) - scroll_px
-        fade_alpha = 250 if idx_c < 2 else int(195 * (1.0 - phase * 0.35))
+    visible_comments = comments[:2 if phase < 0.26 else 3]
+    for idx_c, c_item in enumerate(reversed(visible_comments)):
+        ry = base_chat_y - (idx_c + 1) * (row_h + int(3 * s)) - scroll_px
+        fade_alpha = 255
         u_name = str(c_item.get("user", "user"))
         u_text = str(c_item.get("text", ""))
         raw_line = f"{u_name}: {u_text}"
@@ -424,7 +409,7 @@ def overlay_platform_hud(
             cd.rounded_rectangle([pad_x, ry, pad_x + rw, ry + row_h], radius=int(11 * s), fill=(12, 16, 24, int(fade_alpha * 0.88)))
             cd.rounded_rectangle([pad_x, ry + int(4 * s), pad_x + int(4 * s), ry + row_h - int(4 * s)], radius=int(2 * s), fill=(tint[0], tint[1], tint[2], fade_alpha))
             cd.text((pad_x + int(10 * s), ry + int(6 * s)), full_line, font=f_xs, fill=(248, 250, 252, fade_alpha))
-        else:
+        elif platform == "kuaishou":
             lv_str = f"Lv.{c_item.get('lv', 12)}"
             lv_w = text_w(cd, lv_str, f_xs) + int(10 * s)
             combo_val = c_item.get("combo")
@@ -442,10 +427,19 @@ def overlay_platform_hud(
                 cx_cb = pad_x + rw - combo_tag_w - int(4 * s)
                 cd.rounded_rectangle([cx_cb, ry + int(4 * s), cx_cb + combo_tag_w, ry + row_h - int(4 * s)], radius=int(7 * s), fill=(255, 80, 0, fade_alpha))
                 cd.text((cx_cb + int(5 * s), ry + int(6 * s)), combo_tag, font=f_xs, fill=(255, 255, 255, fade_alpha))
+        else:
+            pad = int(8 * s)
+            user = fit_text_px(cd, u_name, f_sm, int(80 * s))
+            user_w = text_w(cd, user, f_sm) + int(7 * s)
+            body = fit_text_px(cd, u_text, f_sm, max_pill_w - user_w - pad * 2)
+            rw = user_w + text_w(cd, body, f_sm) + pad * 2
+            cd.rounded_rectangle([pad_x, ry, pad_x + rw, ry + row_h], radius=int(8 * s), fill=(12, 10, 15, 169))
+            cd.text((pad_x + pad, ry + row_h / 2), user, font=f_sm, anchor="lm", fill=(252, 200, 176, 255))
+            cd.text((pad_x + pad + user_w, ry + row_h / 2), body, font=f_sm, anchor="lm", fill=(255, 249, 247, 255))
 
     # Join toast pill just above chat stack on Shot 0 (CJK-safe symbols, zero missing emoji boxes!)
     if active_popup == "join_toast":
-        jy = base_chat_y - 3 * (row_h + int(4 * s)) - int(28 * s)
+        jy = base_chat_y - len(visible_comments) * (row_h + int(3 * s)) - scroll_px - int(24 * s)
         j_txt = (
             "★ [铁粉] 榜一大哥 点亮了红心" if (platform == "kuaishou" and use_zh_popup)
             else ("● kaya.studio joined · Wave" if platform == "instagram"
@@ -454,8 +448,8 @@ def overlay_platform_hud(
         )
         j_fitted = fit_text_px(cd, j_txt, f_xs, max_pill_w - int(18 * s))
         jw = min(max_pill_w, text_w(cd, j_fitted, f_xs) + int(18 * s))
-        cd.rounded_rectangle([pad_x, jy, pad_x + jw, jy + int(22 * s)], radius=int(11 * s), fill=(pal["badge"][0], pal["badge"][1], pal["badge"][2], 198))
-        cd.text((pad_x + int(9 * s), jy + int(4 * s)), j_fitted, font=f_xs, fill=(255, 255, 255, 250))
+        cd.rounded_rectangle([pad_x, jy, pad_x + jw, jy + int(19 * s)], radius=int(7 * s), fill=(12, 10, 15, 175))
+        cd.text((pad_x + int(9 * s), jy + 9.5 * s), j_fitted, font=f_xs, anchor="lm", fill=(255, 221, 193, 255))
 
     img = Image.alpha_composite(img, chat_layer)
 
@@ -626,6 +620,16 @@ def encode_gif_and_mp4(frame_paths, wav_path: str, in_fps: float, gif_path: str,
         gif_frames[0].save(gif_path, save_all=True, append_images=gif_frames[1:], duration=dur_ms, loop=0, optimize=True)
 
 
+def encode_studio_plate(input_pattern: str, frame_count: int, fps: float, out_path: str):
+    os.makedirs(os.path.dirname(out_path), exist_ok=True)
+    subprocess.run([
+        "ffmpeg", "-y", "-loglevel", "error", "-framerate", f"{fps:.4f}", "-i", input_pattern,
+        "-frames:v", str(frame_count), "-vf", "scale=360:640:flags=lanczos", "-an",
+        "-c:v", "libvpx-vp9", "-b:v", "0", "-crf", "32", "-cpu-used", "4", "-pix_fmt", "yuv420p",
+        out_path,
+    ], check=True)
+
+
 def main():
     if len(sys.argv) < 2:
         print("Usage: compose_hud.py <manifest.json>", file=sys.stderr)
@@ -780,8 +784,6 @@ def main():
             cards = []
             for s_idx, sh in enumerate(shots):
                 raw_shot_path = os.path.join(raw_dir, f"{prefix}_shot_{s_idx}.png")
-                if not os.path.exists(raw_shot_path):
-                    continue
                 raw_im = Image.open(raw_shot_path).resize((540, 960), Image.Resampling.LANCZOS)
                 pip_shot_path = os.path.join(raw_dir, f"{prefix}_pip_shot_{s_idx}.png")
                 pip_im = Image.open(pip_shot_path) if os.path.exists(pip_shot_path) else None
@@ -825,9 +827,6 @@ def main():
             meta["style"] = style
             for f_local in range(f_count):
                 raw_anim = os.path.join(raw_dir, f"{prefix}_anim_{frame_cursor:04d}.png")
-                if not os.path.exists(raw_anim):
-                    frame_cursor += 1
-                    continue
                 pip_anim = os.path.join(raw_dir, f"{prefix}_pip_anim_{frame_cursor:04d}.png")
                 raw_im = Image.open(raw_anim).resize((540, 960), Image.Resampling.LANCZOS)
                 pip_im = Image.open(pip_anim) if os.path.exists(pip_anim) else None
@@ -857,6 +856,9 @@ def main():
                 case["gifPath"],
                 case["mp4Path"],
             )
+            if case.get("studioPlatePath"):
+                encode_studio_plate(os.path.join(raw_dir, f"{prefix}_anim_%04d.png"),
+                                    frame_cursor, float(case["inFps"]), case["studioPlatePath"])
             if case.get("includeInHeroReel"):
                 reel_sources.append((case.get("reelLabel", prefix), hud_frame_paths, case.get("wavPath", ""), float(case.get("inFps", 3.2))))
 
@@ -864,24 +866,29 @@ def main():
     hero_reel = manifest.get("heroReel")
     if hero_reel and len(reel_sources) >= 4:
         selected = reel_sources[:4]
-        min_len = min(len(item[1]) for item in selected)
+        in_fps_reel = max(item[3] for item in selected)
+        duration_reel = min(len(item[1]) / item[3] for item in selected)
+        frame_count = round(duration_reel * in_fps_reel)
+        cached_panels = {}
         reel_frame_paths = []
         f_hdr = load_font(15)
-        for fi in range(min_len):
+        for fi in range(frame_count):
             canvas = Image.new("RGB", (1120, 548), (11, 15, 25))
             cd = ImageDraw.Draw(canvas)
-            for ci, (lbl, fpaths, _, _) in enumerate(selected):
+            for ci, (lbl, fpaths, _, scene_fps) in enumerate(selected):
                 x0 = 14 + ci * 276
                 y0 = 12
-                im = Image.open(fpaths[fi]).convert("RGB").resize((264, 469), Image.Resampling.LANCZOS)
+                frame_idx = min(len(fpaths) - 1, int(fi * scene_fps / in_fps_reel))
+                if ci not in cached_panels or cached_panels[ci][0] != frame_idx:
+                    im = Image.open(fpaths[frame_idx]).convert("RGB").resize((264, 469), Image.Resampling.LANCZOS)
+                    cached_panels[ci] = (frame_idx, im)
                 cd.rounded_rectangle([x0 - 3, y0 - 3, x0 + 267, y0 + 524], radius=14, fill=(24, 34, 52), outline=(71, 85, 105), width=2)
-                canvas.paste(im, (x0, y0))
+                canvas.paste(cached_panels[ci][1], (x0, y0))
                 cd.text((x0 + 10, y0 + 484), lbl[:26], font=f_hdr, fill=(241, 245, 249))
             rfp = os.path.join(raw_dir, f"hero_reel_hud_{fi:04d}.png")
             canvas.save(rfp, format="PNG")
             reel_frame_paths.append(rfp)
 
-        in_fps_reel = selected[0][3]
         os.makedirs(os.path.dirname(hero_reel["gifPath"]), exist_ok=True)
         ffmpeg_bin = shutil.which("ffmpeg")
         if ffmpeg_bin:

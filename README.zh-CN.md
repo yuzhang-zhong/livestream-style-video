@@ -18,13 +18,14 @@
 
 ## 短片示例
 
-装进 AI 编程助手后，本 Skill 会把任意画风和剧情整理成 15 秒、4 镜头（`9:16` 竖屏）的直播视角短片包。仓库自带 8 套角色样本（**多邻国风几何萌宠与扁平 3D 角色**、**Linux Tux / CC0 Rust Ferris / Godot 齿轮机器人等开源吉祥物**、**Minecraft `8×8` 体素剑修**以及 **Roblox R6 方块人**）。点开任意动图即可播放带合成直播间音效的 `720×1280` MP4：
+建议先看前两支：绿鸟桌播固定机位，靠侧眼读弹幕带出反应；夜市自拍把焦点交给靠近的烤串，脸仍清楚。点动图可播放 `720×1280` MP4。这些本地预演用于看构图、动作节奏和弹幕位置；声音是合成的，没有真人对白。
 
-| Duolingo 绿鸟 · 抖音查岗 | 扁平 3D 酷妹 · 夜市自拍 | Linux Tux + Ferris · X 桌播 | Godot 机器人 · 快手 `[AF-C]` |
-| :---: | :---: | :---: | :---: |
-| <a href="examples/duolingo-owl-streak-cam/assets/duolingo_owl_streak_cam.mp4"><img src="examples/duolingo-owl-streak-cam/assets/duolingo_owl_streak_cam.gif" width="196" alt="多邻国风绿鸟午夜查岗 9:16 预览" /></a> | <a href="examples/duolingo-chill-night-market/assets/duolingo_chill_night_market.mp4"><img src="examples/duolingo-chill-night-market/assets/duolingo_chill_night_market.gif" width="196" alt="扁平3D酷妹夜市试吃 9:16 预览" /></a> | <a href="examples/tux-ferris-code-webcam/assets/tux_ferris_code_webcam.mp4"><img src="examples/tux-ferris-code-webcam/assets/tux_ferris_code_webcam.gif" width="196" alt="Linux企鹅Tux与Rust螃蟹Ferris直播 9:16 预览" /></a> | <a href="examples/godot-bot-unboxing-af/assets/godot_bot_unboxing_af.mp4"><img src="examples/godot-bot-unboxing-af/assets/godot_bot_unboxing_af.gif" width="196" alt="Godot齿轮机器人微距开箱 9:16 预览" /></a> |
-| **`8×8` 体素剑修 · 御剑自拍** | **Roblox 跑酷 · 双轨画中画** | **Roblox 走廊 · Ins 自拍杆** | **Roblox 连麦 · 50/50 PK** |
-| <a href="examples/voxel-wuxia-sword-live/assets/voxel_wuxia_sword_live.mp4"><img src="examples/voxel-wuxia-sword-live/assets/voxel_wuxia_sword_live.gif" width="196" alt="8x8体素剑修御剑自拍 9:16 预览" /></a> | <a href="examples/roblox-obby-rage-pip/assets/roblox_obby_rage_pip.mp4"><img src="examples/roblox-obby-rage-pip/assets/roblox_obby_rage_pip.gif" width="196" alt="Roblox天空跑酷画中画 9:16 预览" /></a> | <a href="examples/roblox-doors-irl-selfie/assets/roblox_doors_irl_selfie.mp4"><img src="examples/roblox-doors-irl-selfie/assets/roblox_doors_irl_selfie.gif" width="196" alt="Roblox惊悚走廊自拍杆 9:16 预览" /></a> | <a href="examples/roblox-pet-hatch-pk/assets/roblox_pet_hatch_pk.mp4"><img src="examples/roblox-pet-hatch-pk/assets/roblox_pet_hatch_pk.gif" width="196" alt="Roblox双人连麦PK抽神龙 9:16 预览" /></a> |
+| 绿鸟午夜查岗 · 固定桌播 | 辣串挑战 · 夜市自拍 |
+| :---: | :---: |
+| <a href="examples/duolingo-owl-streak-cam/assets/duolingo_owl_streak_cam.mp4"><img src="examples/duolingo-owl-streak-cam/assets/duolingo_owl_streak_cam.gif" width="168" alt="绿鸟坐在暖色台灯旁，桌钟显示 23:58" /></a> | <a href="examples/duolingo-chill-night-market/assets/duolingo_chill_night_market.mp4"><img src="examples/duolingo-chill-night-market/assets/duolingo_chill_night_market.gif" width="168" alt="夜市灯笼下，Lila 把辣串举近前置镜头" /></a> |
+| [播放 MP4](examples/duolingo-owl-streak-cam/assets/duolingo_owl_streak_cam.mp4) · [分镜和提示词](examples/duolingo-owl-streak-cam/) | [播放 MP4](examples/duolingo-chill-night-market/assets/duolingo_chill_night_market.mp4) · [分镜和提示词](examples/duolingo-chill-night-market/) |
+
+其他样例：[Tux 与 Ferris 桌播](examples/tux-ferris-code-webcam/) · [Godot 开箱](examples/godot-bot-unboxing-af/) · [体素御剑自拍](examples/voxel-wuxia-sword-live/) · [Roblox 跑酷画中画](examples/roblox-obby-rage-pip/) · [Roblox DOORS](examples/roblox-doors-irl-selfie/) · [Roblox 连麦 PK](examples/roblox-pet-hatch-pk/)。
 
 <a name="分镜拆解与多平台直播表"></a>
 
@@ -83,7 +84,7 @@
   <img src="assets/showcase/platform_hud_atlas.zh.png" width="840" alt="五大主流直播间边框与纯净底片 3x2 高清可读矩阵" />
 </p>
 
-要把互动边框叠到外部 MP4 成片或 OBS 推流里，直接在浏览器打开 [`studio/index.html`](studio/index.html)，即可切换四套实时角色机位、载入本地视频或输出 `#00FF00` 绿幕：
+在浏览器打开 [`studio/index.html`](studio/index.html)，可切换绿鸟桌播和夜市自拍的无字底片，试叠直播界面。也可以载入自己的视频，或在 OBS 中使用绿幕。
 
 <p align="center">
   <img src="assets/showcase/interactive_hud_studio.png" width="840" alt="浏览器与 OBS 多平台交互式直播 HUD 工作台界面预览" />
@@ -142,7 +143,7 @@ node scripts/drift_check.mjs --pack templates/custom_livestream_spec.json --engi
 | [`hud_presets.mjs`](scripts/hud_presets.mjs) | 抖音、快手、Instagram Live、X、TikTok 与纯净模式的 `1080×1920` 安全区、弹幕样式、双槽礼物连击、小黄车/问答弹窗与飘心色板。 |
 | [`drift_check.mjs`](scripts/drift_check.mjs) | 8 门中英防跑偏检查器（`--prompt` 或 `--pack`），拦截电影摇臂、弹幕乱码、恐怖谷假人脸、单轨画中画融化与 Roblox 五指/乐高圆粒。 |
 | [`render_preview.mjs`](scripts/render_preview.mjs) | 本地软阴影 + 环境光遮蔽 3D + 后置高清 HUD 渲染器，输出 `720×1280` H.264 MP4、`256` 色 GIF 与全宽双语分镜表。 |
-| [`studio/index.html`](studio/index.html) | 独立浏览器 / OBS 交互式直播边框工作台，自带 4 套实时 `<canvas>` 角色机位、本地 MP4 导入、弹窗触发器与 `#00FF00` 绿幕导出。 |
+| [`studio/index.html`](studio/index.html) | 自带两支无字样片和三套实时机位，可导入本地视频、试叠弹幕和弹窗，也可作为 OBS 浏览器源。 |
 
 [八大机位与光学](references/camera-rigs-and-optics.md) · [跨画风适配矩阵](references/style-adapters-matrix.md) · [任意剧情转直播节奏](references/plot-to-livestream-beats.md) · [五大平台界面逆向台账](references/platform-ui-rea-ledger.md) · [各模型提示词](references/model-prompt-playbook.md) · [跑偏修复](references/rescue-and-anti-drift.md) · [8 套分镜模板](references/viral-livestream-archetypes.md)
 
