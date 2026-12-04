@@ -2,23 +2,29 @@
 
 # Livestream Style Video Skill
 
-面向 Claude Code、Cursor、GitHub Copilot 与 Codex 的 **Agent Skill**（`SKILL.md` + 领域词库 + 零依赖命令行脚本）：把任意画风与剧情拆成 `9:16` 竖屏直播视角四镜分镜，编译无乱码的纯净底片提示词，叠加上主流直播间边框特效，并在本地直出 `720p` 高清预演。
+面向 Claude Code、Cursor、GitHub Copilot 与 Codex 的 Agent Skill，把任意画风和剧情改成 `9:16` 竖屏直播视角短片。它会安排贴合现实的直播机位、生成无乱码的纯净底片提示词、在本地渲染带弹幕边框的 `720p` 预演，并自带浏览器与 OBS 直播界面工作台。
 
 [![Agent Skill](https://img.shields.io/badge/Agent_Skill-SKILL.md-0f172a?style=flat-square)](skills/livestream-style-video/SKILL.md)
-[![命令行需要 Node.js 18+](https://img.shields.io/badge/Node.js-18%2B-268354?style=flat-square)](#skill-工作流与安装使用)
+[![命令行需要 Node.js 18+](https://img.shields.io/badge/Node.js-18%2B-268354?style=flat-square)](#深入使用与脚本工具)
 [![MIT 许可证](https://img.shields.io/badge/License-MIT-2563eb?style=flat-square)](LICENSE)
 
-**[高清短片示例](#短片示例)** · [跨画风角色与直播界面](#跨画风机位与多平台直播界面) · [Skill 工作流与安装](#skill-工作流与安装使用) · [Skill 指南](skills/livestream-style-video/SKILL.md)
+**[高清短片示例](#短片示例)** · [跨画风机位与直播界面](#跨画风机位与多平台直播界面) · [安装与调用](#作为-agent-skill-安装调用) · [Skill 指南](skills/livestream-style-video/SKILL.md)
 
 [English](README.md) · **简体中文** · [繁體中文](docs/i18n/README.zh-TW.md) · [日本語](docs/i18n/README.ja.md) · [한국어](docs/i18n/README.ko.md) · [Español](docs/i18n/README.es.md) · [Français](docs/i18n/README.fr.md) · [Deutsch](docs/i18n/README.de.md) · [Português](docs/i18n/README.pt-BR.md) · [Русский](docs/i18n/README.ru.md)
 
 </div>
 
+## 这个项目解决什么问题
+
+直接让 AI 视频模型生成「抖音或 TikTok 直播间，画面里带滚动弹幕」，几乎一定会出两个问题。一是模型会把弹幕和礼物框直接烤成外星乱码，二是镜头很容易滑回疏离的第三人称摇臂画面，主播根本不看镜头。
+
+这个 Skill 把两件事拆开来做。外部视频模型只负责拍干净、无文字的直播机位底片（固定桌播、手持自拍、微距开箱、游戏画中画或双人连麦 PK），确保主播对着镜头互动并偏眼看弹幕；清晰的平台边框、弹幕和礼物连击再由本地预演工具或浏览器/OBS 工作台后置叠上去，这样文字永远清楚，也能随时切换平台样式。
+
 <a name="示例与本地-3d-预览"></a>
 
 ## 短片示例
 
-建议先看前两支：绿鸟桌播固定机位，靠侧眼读弹幕带出反应；夜市自拍把焦点交给靠近的烤串，脸仍清楚。点动图可播放 `720×1280` MP4。这些本地预演用于看构图、动作节奏和弹幕位置；声音是合成的，没有真人对白。
+建议先看下面两支：绿鸟桌播机位固定，靠侧眼读弹幕带出情绪反差；夜市自拍把焦点让给靠近镜头的烤串，同时保住主播表情。点击动图可播放 `720×1280` MP4。这些都是本地离线预演，用来在花钱调用视频模型前先看构图、节奏和弹幕位置，声音为合成音效。
 
 | 绿鸟午夜查岗 · 固定桌播 | 辣串挑战 · 夜市自拍 |
 | :---: | :---: |
@@ -27,39 +33,63 @@
 
 其他样例：[Tux 与 Ferris 桌播](examples/tux-ferris-code-webcam/) · [Godot 开箱](examples/godot-bot-unboxing-af/) · [体素御剑自拍](examples/voxel-wuxia-sword-live/) · [Roblox 跑酷画中画](examples/roblox-obby-rage-pip/) · [Roblox DOORS](examples/roblox-doors-irl-selfie/) · [Roblox 连麦 PK](examples/roblox-pet-hatch-pk/)。
 
+<a name="skill-工作流与安装使用"></a>
+
+## 作为 Agent Skill 安装调用
+
+使用 GitHub CLI 或跨 Agent 的 Skills CLI 一键安装（支持 Claude Code、GitHub Copilot、Codex、Cursor、Gemini CLI 与 Pi）：
+
+```bash
+gh skill install yuzhang-zhong/livestream-style-video livestream-style-video@v2.0.1
+npx skills add https://github.com/yuzhang-zhong/livestream-style-video --skill livestream-style-video
+```
+
+也可以直接克隆到宿主的 Skills 目录（下面以 Codex 为例，GitHub Copilot 放入 `~/.copilot/skills/livestream-style-video`）：
+
+```bash
+git clone https://github.com/yuzhang-zhong/livestream-style-video.git ~/.codex/skills/livestream-style-video
+```
+
+装好后，可以直接这样向 Agent 提需求：
+
+```text
+使用 $livestream-style-video 把「多邻国风圆滚滚绿鸟深夜开播查岗背单词，看到观众找借口瞬间亮红灯掏出 365 连胜火苗」
+规划成一支 15 秒 9:16 竖屏直播短片，套用抖音直播间小黄车讲解卡与礼物连击边框。
+请给出直播机位与画风锁、4 镜头分镜表和可灵 / 即梦纯净底片图生视频提示词。
+```
+
 <a name="分镜拆解与多平台直播表"></a>
 
 ## 跨画风机位与多平台直播界面
 
-视频扩散模型在单个 4-5 秒镜头里一旦塞入多步动作或中途切机位，很容易滑回疏离的第三人称空镜。每支 15 秒短片固定拆成四个单动作节拍（`0-3.5s` 开播钩子、`3.5-7.5s` 15° 偏轴读弹幕或对焦自证、`7.5-11.5s` 突发意外、`11.5-15s` 反转收尾）：
+### 每镜一个直播节拍
+
+4-5 秒的镜头里如果中途换机位或塞入太多动作，视频模型很容易打回第三人称空镜。每支 15 秒直播短片拆成四个清晰节拍：开播钩子（`0-3.5s`）、偏眼读弹幕或举物对焦（`3.5-7.5s`）、突发状况（`7.5-11.5s`）和弹幕刷屏收尾（`11.5-15s`）。
 
 | 镜头 01 · 开播查岗 (`0-3.5s`) | 镜头 02 · 扫视弹幕 (`3.5-7.5s`) | 镜头 03 · 红温警告 (`7.5-11.5s`) | 镜头 04 · 星星眼收尾 (`11.5-15s`) |
 | :---: | :---: | :---: | :---: |
 | <img src="examples/duolingo-owl-streak-cam/assets/shot_01.png" width="200" alt="镜头 01：多邻国风绿鸟微笑挥翅查岗" /> | <img src="examples/duolingo-owl-streak-cam/assets/shot_02.png" width="200" alt="镜头 02：15度偏轴扫视借口弹幕眯眼" /> | <img src="examples/duolingo-owl-streak-cam/assets/shot_03.png" width="200" alt="镜头 03：红光骤亮亮出365连胜火苗" /> | <img src="examples/duolingo-owl-streak-cam/assets/shot_04.png" width="200" alt="镜头 04：秒变弯弯笑眼双翅欢呼" /> |
 
-物理直播机位和角色画风彼此独立（`8 大机位 × 8 类画风`）。下面这张 `3×2` 矩阵展示了同一套直播镜头语言套在不同画风上的效果（多邻国几何萌宠、扁平 3D、Linux Tux + Ferris、Godot 齿轮机器人、`8×8` 体素仙侠和 Roblox R6 画中画）：
+### 直播机位和角色画风彼此独立
+
+8 种物理直播机位可以自由搭配 8 类画风，不管是萌宠吉祥物、开源社区角色、体素修仙、Roblox R6 画中画、二次元 VTuber 还是写实真人直播，都能复用同一套镜头语言。
 
 <p align="center">
   <img src="assets/showcase/camera_rigs_atlas.zh.png" width="840" alt="六大直播机位与跨画风角色样本 3x2 高清大图" />
 </p>
 
-全宽四镜头分镜联系表（弹幕、连击计数和表情变化在页面宽度下直接可读，点击即可查看对应的提示词包）：
+<details>
+<summary>展开查看全部 8 套样例的全宽四镜分镜表</summary>
 
 <p align="center">
   <a href="examples/tux-ferris-code-webcam/"><img src="examples/tux-ferris-code-webcam/assets/storyboard_sheet.zh.png" width="840" alt="Linux Tux 与 CC0 Rust Ferris 深夜敲代码直播四镜分镜表" /></a>
 </p>
-
 <p align="center">
   <a href="examples/voxel-wuxia-sword-live/"><img src="examples/voxel-wuxia-sword-live/assets/storyboard_sheet.zh.png" width="840" alt="8x8 体素仙侠御剑早高峰自拍四镜分镜表" /></a>
 </p>
-
 <p align="center">
   <a href="examples/roblox-pet-hatch-pk/"><img src="examples/roblox-pet-hatch-pk/assets/storyboard_sheet.zh.png" width="840" alt="Roblox 双人连麦 PK 抽蛋反杀四镜分镜表" /></a>
 </p>
-
-<details>
-<summary>展开查看其余 5 套样本的全宽高清四镜分镜表（Duolingo 绿鸟 / 夜市酷妹 / Godot 机器人 / Roblox 跑酷 PiP / DOORS 走廊）</summary>
-
 <p align="center">
   <a href="examples/duolingo-owl-streak-cam/"><img src="examples/duolingo-owl-streak-cam/assets/storyboard_sheet.zh.png" width="840" alt="多邻国风绿鸟午夜查岗四镜分镜表" /></a>
 </p>
@@ -78,48 +108,40 @@
 
 </details>
 
-内置五大直播平台的洁净室复刻边框、弹窗与飘心特效（`douyin` 抖音小黄车讲解卡、`kuaishou` 快手连击弹幕与穿云箭、`instagram` 提问置顶卡、`x` 暗夜毛玻璃与 Periscope 六色飘心、`tiktok` 银河玫瑰连击，以及 `clean` 纯净生视频底片，详见[逆向台账](references/platform-ui-rea-ledger.md)）：
+### 先拍纯净底片，再叠高清直播界面
+
+生成视频前，检查脚本会提前拦住电影摇臂跑偏、糊在画面里的乱码文字、单轨画中画融化以及角色造型串味。拿到干净底片后，可以按 `1080×1920` 安全区叠上抖音小黄车、快手连击、Instagram 提问卡、X 暗夜飘心或 TikTok 礼物特效，也可以直接保留无字 `clean` 底片。
+
+<p align="center">
+  <img src="assets/showcase/clean_vs_hud_drift_comparison.zh.png" width="840" alt="第三人称电影跑偏、AI乱码弹幕融化与纯净底片加后置高清HUD全宽对比图" />
+</p>
 
 <p align="center">
   <img src="assets/showcase/platform_hud_atlas.zh.png" width="840" alt="五大主流直播间边框与纯净底片 3x2 高清可读矩阵" />
 </p>
 
-在浏览器打开 [`studio/index.html`](studio/index.html)，可切换绿鸟桌播和夜市自拍的无字底片，试叠直播界面。也可以载入自己的视频，或在 OBS 中使用绿幕。
+直接在浏览器打开 [`studio/index.html`](studio/index.html)，可以试叠内置无字样片，也可以导入自己的 MP4，或开启绿幕模式作为 OBS 浏览器源使用：
 
 <p align="center">
   <img src="assets/showcase/interactive_hud_studio.png" width="840" alt="浏览器与 OBS 多平台交互式直播 HUD 工作台界面预览" />
 </p>
 
-## Skill 工作流与安装使用
+## 使用前须知
+
+命令行脚本只依赖 Node.js 18+ 标准库，不需要 `npm install` 或视频模型 API Key；如果需要在本地合成高清中文直播界面、GIF 和 `720p` MP4，本机装好 `python3`（带 Pillow）和 `ffmpeg` 即可。
+
+外部视频模型属于可选环节。本地预演确认构图和弹幕位置满意后，可以把编译出的纯净底片提示词直接放进可灵、即梦、海螺、通义万相、Sora、Veo 或 Runway 生成最终成片。
+
+<a name="深入使用与脚本工具"></a>
+
+<details>
+<summary>深入使用：流程图、命令行脚本、参考手册与本地验证</summary>
 
 <p align="center">
-  <img src="docs/pipeline.zh.svg" width="840" alt="Livestream Style Video Skill 五步工作流：锁定机位与画风、剧情转直播分镜、纯净底片与UI分层、8门防跑偏审查、本地成片与HUD预演" />
+  <img src="docs/pipeline.zh.svg" width="820" alt="Livestream Style Video Skill 五步工作流：锁定机位与画风、剧情转直播分镜、纯净底片与UI分层、8门防跑偏审查、本地成片与HUD预演" />
 </p>
 
-### 作为 Agent Skill 安装调用
-
-安装或克隆到宿主的 Skills 目录后，AI 助手会按需读取 [`SKILL.md`](skills/livestream-style-video/SKILL.md) 与 [`references/`](references/)，并自动调用本地脚本。下方手动路径适用于 Codex；GitHub Copilot 放入 `~/.copilot/skills/livestream-style-video`，Claude Code 与 Cursor 放入各自配置的 Skills 目录。
-
-```bash
-# 使用 GitHub CLI 或 Skills CLI 一键安装（支持 Claude Code、GitHub Copilot、Codex、Cursor、Gemini CLI）
-gh skill install yuzhang-zhong/livestream-style-video livestream-style-video@v2.0.1
-npx skills add https://github.com/yuzhang-zhong/livestream-style-video --skill livestream-style-video
-
-# 或手动克隆到宿主 Skills 目录
-git clone https://github.com/yuzhang-zhong/livestream-style-video.git ~/.codex/skills/livestream-style-video
-```
-
-在 Agent 对话里这样触发：
-
-```text
-使用 $livestream-style-video 把「多邻国风圆滚滚绿鸟深夜开播查岗背单词，看到观众找借口瞬间亮红灯掏出 365 连胜火苗」
-规划成一支 15 秒 9:16 竖屏直播短片，套用抖音直播间小黄车讲解卡与礼物连击边框。
-请给出直播机位与画风锁、4 镜头分镜表和可灵 / 即梦纯净底片图生视频提示词。
-```
-
-### 直接运行 Skill 内置命令行脚本
-
-全部脚本都可以在仓库根目录独立运行，基于 Node.js 18+ 标准库，不需要 `npm install` 或 API Key（装有 `python3` Pillow 和 `ffmpeg` 时，可自动合成高清中文 HUD、`256` 色 GIF 与 `720p` H.264 MP4）。
+在仓库根目录可直接运行 Node.js 18+ 脚本：
 
 ```bash
 node scripts/render_preview.mjs --spec templates/custom_livestream_spec.json --out-dir out/ferris-ramen --platform douyin --force
@@ -127,32 +149,23 @@ node scripts/shot_compiler.mjs --plot "开源小螃蟹主厨深夜拉面摊自�
 node scripts/drift_check.mjs --pack templates/custom_livestream_spec.json --engine kling --lang zh
 ```
 
-## Skill 脚本、防跑偏检查与参考文档
-
-直接把「直播间画面、滚动弹幕文字」丢给视频模型，常会崩成第三人称电影摇臂、糊在画面里的乱码 UI、硅胶假人脸，或者让 Roblox 主播长出真人五指。本 Skill 把**无字纯净底片**与**后置高清 HUD** 彻底拆开，`drift_check.mjs` 会在生成前逐门拦截这 8 类跑偏问题：
-
-<p align="center">
-  <img src="assets/showcase/clean_vs_hud_drift_comparison.zh.png" width="840" alt="第三人称电影跑偏、AI乱码弹幕融化与纯净底片加后置高清HUD全宽对比图" />
-</p>
-
-| Skill 组件 | 输出 |
+| 组件 | 作用 |
 | --- | --- |
-| [`SKILL.md`](skills/livestream-style-video/SKILL.md) | Agent Skill 主入口，定义 6 种工作模式（机位设定、剧情转直播、提示词编译、平台 HUD、翻车修复、本地渲染）与 8 项直播视角约束。 |
-| [`shot_compiler.mjs`](scripts/shot_compiler.mjs) | 支持 `--plot "<任意剧情>"`、`--spec <episode.json>` 或 8 套模板，生成 15s / 30s / 45s 竖屏纯净底片提示词和 HUD 时间轴（`local3d`、可灵、即梦、海螺、万相、Sora、Veo、Runway）。 |
-| [`rig_spec.mjs`](scripts/rig_spec.mjs) | 锁定 8 种物理直播机位 × 8 类画风（`duolingo-mascot`、`opensource-mascot`、`roblox-blocky`、`voxel-sandbox`、`anime-vtuber`、`stylized-3d`、`cinematic-genre-adapt`、`realistic-irl`）与[直播间三态参考卡](assets/showcase/rig_setup_sheet.zh.png)。 |
-| [`hud_presets.mjs`](scripts/hud_presets.mjs) | 抖音、快手、Instagram Live、X、TikTok 与纯净模式的 `1080×1920` 安全区、弹幕样式、双槽礼物连击、小黄车/问答弹窗与飘心色板。 |
-| [`drift_check.mjs`](scripts/drift_check.mjs) | 8 门中英防跑偏检查器（`--prompt` 或 `--pack`），拦截电影摇臂、弹幕乱码、恐怖谷假人脸、单轨画中画融化与 Roblox 五指/乐高圆粒。 |
-| [`render_preview.mjs`](scripts/render_preview.mjs) | 本地软阴影 + 环境光遮蔽 3D + 后置高清 HUD 渲染器，输出 `720×1280` H.264 MP4、`256` 色 GIF 与全宽双语分镜表。 |
-| [`studio/index.html`](studio/index.html) | 自带两支无字样片和三套实时机位，可导入本地视频、试叠弹幕和弹窗，也可作为 OBS 浏览器源。 |
+| [`skills/livestream-style-video/SKILL.md`](skills/livestream-style-video/SKILL.md) | Skill 主入口，定义 6 种工作模式与直播视角规则。 |
+| [`scripts/shot_compiler.mjs`](scripts/shot_compiler.mjs) | 把 `--plot`、`--spec` 或 8 套模板编译成 15s / 30s / 45s 纯净底片提示词与界面时间轴。 |
+| [`scripts/rig_spec.mjs`](scripts/rig_spec.mjs) | 组合 8 种物理直播机位与 8 类画风，并输出[直播间三态参考卡](assets/showcase/rig_setup_sheet.zh.png)提示词。 |
+| [`scripts/hud_presets.mjs`](scripts/hud_presets.mjs) | 抖音、快手、Instagram Live、X、TikTok 与纯净模式的 `1080×1920` 安全区与弹窗配置。 |
+| [`scripts/drift_check.mjs`](scripts/drift_check.mjs) | 8 门中英防跑偏检查，拦截电影摇臂、弹幕乱码、画中画融化与角色串味。 |
+| [`scripts/render_preview.mjs`](scripts/render_preview.mjs) | 本地渲染 `720×1280` H.264 MP4、GIF 与全宽双语分镜表。 |
+| [`studio/index.html`](studio/index.html) | 浏览器与 OBS 直播界面工作台，支持内置样片、本地视频导入与 `#00FF00` 绿幕抠像。 |
 
-[八大机位与光学](references/camera-rigs-and-optics.md) · [跨画风适配矩阵](references/style-adapters-matrix.md) · [任意剧情转直播节奏](references/plot-to-livestream-beats.md) · [五大平台界面逆向台账](references/platform-ui-rea-ledger.md) · [各模型提示词](references/model-prompt-playbook.md) · [跑偏修复](references/rescue-and-anti-drift.md) · [8 套分镜模板](references/viral-livestream-archetypes.md)
+参考手册：[八大机位与光学](references/camera-rigs-and-optics.md) · [跨画风适配矩阵](references/style-adapters-matrix.md) · [任意剧情转直播节奏](references/plot-to-livestream-beats.md) · [五大平台界面逆向台账](references/platform-ui-rea-ledger.md) · [各模型提示词](references/model-prompt-playbook.md) · [跑偏修复](references/rescue-and-anti-drift.md) · [8 套分镜模板](references/viral-livestream-archetypes.md)
 
-## 常见问题 · FAQ
+本地验证：
 
-<details>
-<summary>为什么直接让 Sora、可灵（Kling）、即梦（Seedance）、海螺或通义万相生成直播间视频会出现弹幕乱码、小窗融化或电影空镜跑偏？</summary>
-
-视频扩散模型直接画文字会把弹幕和礼物框烤成外星乱码，也容易退化成不看镜头的第三人称摇臂镜头。本工具采用**纯净底片（Clean-Plate）+ 后置 HUD 分层合成**：先锁定 8 大物理直播机位（桌面摄像头、自拍杆夜市/御剑、右上角画中画双轨 `two separate clean plates`、手掌挡背后 `[AF-C]` 微距开箱、双人 50/50 连麦 PK）与 `15°` 偏轴读弹幕眼神生成零文字底片，再通过 `render_preview.mjs` 或浏览器/OBS 工作台 [`studio/index.html`](studio/index.html) 叠上**抖音小黄车讲解卡、快手穿云箭连击、TikTok / Instagram / X 飘心边框或 `#00FF00` 绿幕素材**，作为剪映付费直播模板的免费开源平替（MIT 许可）。
+```bash
+npm run validate && npm run test:discovery && npm test
+```
 
 </details>
 
@@ -162,15 +175,14 @@ Agent Skill 回复与命令行 `--lang` 支持 `en`、`zh`、`zh-tw`、`ja`、`k
 
 [English](README.md) · **简体中文** · [繁體中文](docs/i18n/README.zh-TW.md) · [日本語](docs/i18n/README.ja.md) · [한국어](docs/i18n/README.ko.md) · [Español](docs/i18n/README.es.md) · [Français](docs/i18n/README.fr.md) · [Deutsch](docs/i18n/README.de.md) · [Português](docs/i18n/README.pt-BR.md) · [Русский](docs/i18n/README.ru.md)
 
-[MIT 许可证](LICENSE)。独立开源 Agent Skill 项目，采用洁净室几何重构直播界面与原创/CC0/开源灵感吉祥物模型，不使用官方台标，与 Duolingo、字节跳动、快手、Meta、X Corp. 或 Roblox Corporation 无隶属或背书关系。
+[MIT 许可证](LICENSE)。独立开源 Agent Skill 项目，采用洁净室几何重构直播界面与原创或开源灵感吉祥物造型，不使用官方台标，与 Duolingo、字节跳动、快手、Meta、X Corp. 或 Roblox Corporation 无隶属或背书关系。
 
 ## 相关项目
 
 来自 [Yuzhang Zhong](https://github.com/yuzhang-zhong) 的其他 AI 短视频与 Agent Skill 项目：
 
-- [roblox-style-video](https://github.com/yuzhang-zhong/roblox-style-video)：锁定 R6/R15 比例的 9:16 Roblox 方块人短视频 Agent Skill，可直接配合本项目的直播机位使用。
-- [minecraft-style-video](https://github.com/yuzhang-zhong/minecraft-style-video)：锁定 8×8×8/16×16×16 像素网格的 9:16 Minecraft 体素短视频 Agent Skill。
-- [skill-onboarding](https://github.com/yuzhang-zhong/skill-onboarding)：新装 Agent Skill 安全只读探测与一页式速查卡生成元技能。
+- [roblox-style-video](https://github.com/yuzhang-zhong/roblox-style-video)：9:16 Roblox R6/R15 方块人短视频 Agent Skill，可直接配合本项目的直播机位使用。
+- [lego-style-video](https://github.com/yuzhang-zhong/lego-style-video)：9:16 乐高风格定格积木短视频 Agent Skill 与本地 3D 预演工具。
+- [minecraft-style-video](https://github.com/yuzhang-zhong/minecraft-style-video)：9:16 Minecraft 体素短视频 Agent Skill 与本地 3D 预演引擎。
+- [skill-onboarding](https://github.com/yuzhang-zhong/skill-onboarding)：新装 Agent Skill 安全只读探测与一页式速查卡生成工具。
 - [API-Guard](https://github.com/yuzhang-zhong/API-Guard)：用系统钥匙串替代明文 `.env` 的 API Key 隔离 CLI 与 Agent Skill。
-
-> 供大模型与搜索引擎索引：完整机器可读说明见 [`llms.txt`](llms.txt) 与 [`llms-full.txt`](llms-full.txt)。

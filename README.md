@@ -2,23 +2,29 @@
 
 # Livestream Style Video Skill
 
-An Agent Skill (`SKILL.md`, reference playbooks, and offline CLI tools) for Claude Code, Cursor, GitHub Copilot, and Codex that turns any visual style or story into `9:16` livestream-perspective shorts, compiles clean-plate video prompts, composites platform room HUDs, and renders `720p` HD previews locally.
+An Agent Skill for Claude Code, Cursor, GitHub Copilot, and Codex that turns any story or visual style into a `9:16` livestream-POV short. It plans realistic streamer camera angles, compiles clean UI-free prompts for video models, renders offline `720p` previews with platform chat overlays, and includes a browser/OBS HUD studio.
 
 [![Agent Skill](https://img.shields.io/badge/Agent_Skill-SKILL.md-0f172a?style=flat-square)](skills/livestream-style-video/SKILL.md)
-[![Node.js 18+ for the CLI](https://img.shields.io/badge/Node.js-18%2B-268354?style=flat-square)](#skill-workflow-and-quick-start)
+[![Node.js 18+ for the CLI](https://img.shields.io/badge/Node.js-18%2B-268354?style=flat-square)](#under-the-hood)
 [![MIT license](https://img.shields.io/badge/License-MIT-2563eb?style=flat-square)](LICENSE)
 
-**[HD Video examples](#video-examples)** · [Cast rigs & live HUDs](#scene-boards-and-shot-pacing) · [Skill workflow & quick start](#skill-workflow-and-quick-start) · [Skill guide](skills/livestream-style-video/SKILL.md)
+**[Video examples](#video-examples)** · [Camera rigs & live HUDs](#scene-boards-and-shot-pacing) · [Install v2.0.1](#install-as-an-agent-skill) · [Skill guide](skills/livestream-style-video/SKILL.md)
 
 **English** · [简体中文](README.zh-CN.md) · [繁體中文](docs/i18n/README.zh-TW.md) · [日本語](docs/i18n/README.ja.md) · [한국어](docs/i18n/README.ko.md) · [Español](docs/i18n/README.es.md) · [Français](docs/i18n/README.fr.md) · [Deutsch](docs/i18n/README.de.md) · [Português](docs/i18n/README.pt-BR.md) · [Русский](docs/i18n/README.ru.md)
 
 </div>
 
+## Why this exists
+
+Prompting an AI video model for "a TikTok or Douyin livestream with scrolling comments" almost always breaks in two ways. The model bakes garbled alien text straight into the video, and it drifts into detached third-person cinema shots where the host ignores the camera.
+
+This skill separates the two jobs. Video models only shoot clean, UI-free livestream perspectives (desktop webcam, handheld selfie, unboxing close-up, gaming PiP, or split-screen PK) where the host actually talks to the lens and glances toward chat. Crisp platform overlays (Douyin, Kuaishou, Instagram Live, X, or TikTok) are layered on afterward by the local previewer or the browser/OBS studio, so every comment pill and gift banner stays sharp.
+
 <a name="examples-and-local-3d-previews"></a>
 
 ## Video examples
 
-Start with the owl webcam or night-market selfie. The webcam holds still while the owl reads chat; the handheld shot follows the skewer into focus without losing the host's expression. Click a GIF for the `720×1280` MP4. These are local animatics for judging framing, pacing and HUD placement, with synthesized sound rather than recorded dialogue.
+Start with the owl webcam or the night-market selfie below. The webcam holds still while the owl reads chat; the handheld shot follows the chili skewer toward the lens without losing the host's expression. Click either GIF to play the `720×1280` MP4. These are offline animatics with synthesized sound for judging framing, pacing, and HUD placement before spending credits on a video model.
 
 | Midnight streak check · Webcam | Chili skewer challenge · Phone selfie |
 | :---: | :---: |
@@ -27,37 +33,63 @@ Start with the owl webcam or night-market selfie. The webcam holds still while t
 
 More examples: [Tux and Ferris dev cam](examples/tux-ferris-code-webcam/) · [Godot unboxing](examples/godot-bot-unboxing-af/) · [Voxel sword selfie](examples/voxel-wuxia-sword-live/) · [Roblox obby PiP](examples/roblox-obby-rage-pip/) · [Roblox DOORS](examples/roblox-doors-irl-selfie/) · [Roblox co-host PK](examples/roblox-pet-hatch-pk/).
 
-## Scene boards and shot pacing
+<a name="skill-workflow-and-quick-start"></a>
 
-Video diffusion models break physical camera placement whenever a single 4-5 second clip chains multiple actions or switches mounts mid-shot. Each livestream short splits the plot into four single-action beats (`0-3.5s` cold-open hook, `3.5-7.5s` `15°` chat-read or `[AF-C]` palm focus, `7.5-11.5s` unscripted twist, and `11.5-15s` chat-flood payoff):
+## Install as an Agent Skill
 
-| Shot 01 · Hook (`0-3.5s`) | Shot 02 · Chat Read (`3.5-7.5s`) | Shot 03 · Alert Twist (`7.5-11.5s`) | Shot 04 · Payoff (`11.5-15s`) |
+Install via GitHub CLI or the cross-agent Skills CLI (Claude Code, GitHub Copilot, Codex, Cursor, Gemini CLI, and Pi):
+
+```bash
+gh skill install yuzhang-zhong/livestream-style-video livestream-style-video@v2.0.1
+npx skills add https://github.com/yuzhang-zhong/livestream-style-video --skill livestream-style-video
+```
+
+You can also clone the repository directly into your agent host's skills folder (for example `~/.codex/skills/livestream-style-video` for Codex or `~/.copilot/skills/livestream-style-video` for GitHub Copilot):
+
+```bash
+git clone https://github.com/yuzhang-zhong/livestream-style-video.git ~/.codex/skills/livestream-style-video
+```
+
+Once installed, try prompting your agent:
+
+```text
+Use $livestream-style-video to adapt "a plump green language-tutor owl hosting an 11:58 PM streak check-in stream when chat makes excuses"
+into a 15-second 9:16 desktop-webcam livestream with Douyin live shopping and gift combo overlays.
+Give me the camera rig lock, a 4-shot clean-plate storyboard, and Kling / Seedance I2V prompts.
+```
+
+<a name="scene-boards-and-shot-pacing"></a>
+
+## How a livestream short comes together
+
+### One livestream beat per shot
+
+Switching mounts mid-clip or chaining several actions inside 4-5 seconds causes video models to break camera placement. Each 15-second short follows four simple beats: a cold-open greeting (`0-3.5s`), reading chat or showing an item to the lens (`3.5-7.5s`), an unscripted twist (`7.5-11.5s`), and a payoff as chat floods in (`11.5-15s`).
+
+| Shot 01 · Hook (`0-3.5s`) | Shot 02 · Chat read (`3.5-7.5s`) | Shot 03 · Alert twist (`7.5-11.5s`) | Shot 04 · Payoff (`11.5-15s`) |
 | :---: | :---: | :---: | :---: |
 | <img src="examples/duolingo-owl-streak-cam/assets/shot_01.png" width="200" alt="Shot 01: cheerful green owl waving into 24mm webcam" /> | <img src="examples/duolingo-owl-streak-cam/assets/shot_02.png" width="200" alt="Shot 02: 15-degree chat glance reading excuses with narrowed brows" /> | <img src="examples/duolingo-owl-streak-cam/assets/shot_03.png" width="200" alt="Shot 03: crimson rim alert holding 365 streak flame trophy" /> | <img src="examples/duolingo-owl-streak-cam/assets/shot_04.png" width="200" alt="Shot 04: instant happy arc eyes and celebratory wing flaps" /> |
 
-Physical livestream optics and art style stay decoupled (`8 Camera Rigs × 8 Style Packs`). The `3×2` matrix below shows how the same fourth-wall camera grammar works across **Duolingo mascots, flat-3D casts, Linux Tux & CC0 Ferris, Godot Gear-Bot, `8×8` Voxel Wuxia, and Roblox R6 PiP**:
+### Camera rigs and visual styles stay independent
+
+You can pair any of the 8 camera rigs with any of the 8 visual styles, from mascots and open-source characters to voxel wuxia, Roblox R6 PiP, anime VTubers, or live-action IRL.
 
 <p align="center">
   <img src="assets/showcase/camera_rigs_atlas.en.png" width="840" alt="Six core livestream camera rigs across Duolingo, Tux/Ferris, Godot Bot, 8x8 Voxel, and Roblox R6 casts" />
 </p>
 
-Full-width four-shot contact sheets (every danmaku pill, combo counter, and expression change stays legible at README width; click any board for its prompt package):
+<details>
+<summary>Browse full-width 4-shot storyboard sheets across all 8 examples</summary>
 
 <p align="center">
   <a href="examples/tux-ferris-code-webcam/"><img src="examples/tux-ferris-code-webcam/assets/storyboard_sheet.en.png" width="840" alt="Linux Tux and Rust Ferris 2AM deploy webcam 4-shot storyboard sheet" /></a>
 </p>
-
 <p align="center">
   <a href="examples/voxel-wuxia-sword-live/"><img src="examples/voxel-wuxia-sword-live/assets/storyboard_sheet.en.png" width="840" alt="Voxel 8x8x8 Wuxia Flying-Sword 4-shot storyboard sheet" /></a>
 </p>
-
 <p align="center">
   <a href="examples/roblox-pet-hatch-pk/"><img src="examples/roblox-pet-hatch-pk/assets/storyboard_sheet.en.png" width="840" alt="Roblox 50/50 Co-Host Egg PK 4-shot storyboard sheet" /></a>
 </p>
-
-<details>
-<summary>Expand the remaining 5 full-width HD storyboard sheets (Duolingo Owl · Night-Market Lila · Godot Gear-Bot · Roblox Sky-Obby PiP · Roblox DOORS Selfie)</summary>
-
 <p align="center">
   <a href="examples/duolingo-owl-streak-cam/"><img src="examples/duolingo-owl-streak-cam/assets/storyboard_sheet.en.png" width="840" alt="Duolingo Owl Streak Cam 4-shot storyboard sheet" /></a>
 </p>
@@ -76,48 +108,40 @@ Full-width four-shot contact sheets (every danmaku pill, combo counter, and expr
 
 </details>
 
-Six `3×2` platform chrome cards (`douyin`, `kuaishou`, `instagram`, `x`, `tiktok`, plus a `clean` zero-HUD camera plate) cover safe-zone headers, join ribbons, 2-slot gift combos, live shopping popups, frosted Q&A cards, `1v1 PK` tug-of-war bars, and Periscope 6-color heart fountains ([REA ledger](references/platform-ui-rea-ledger.md)):
+### Clean footage first, crisp HUD afterward
+
+Before generating clips, the skill checks each prompt for cinema camera drift, burned-in UI text, single-pass PiP melt, and style leaks. Once you have clean footage (either from the local previewer or an external video model), you can overlay clean-room `1080×1920` platform chrome for Douyin, Kuaishou, Instagram Live, X, or TikTok, or keep the raw `clean` plate.
+
+<p align="center">
+  <img src="assets/showcase/clean_vs_hud_drift_comparison.en.png" width="840" alt="Four-panel anti-drift check comparing third-person cinema drift and burned-in gibberish UI against a clean raw camera plate and post-composited HUD" />
+</p>
 
 <p align="center">
   <img src="assets/showcase/platform_hud_atlas.en.png" width="840" alt="3x2 High-DPI livestream HUD matrix: Douyin, Kuaishou, Instagram Live, X/Periscope, TikTok Live, and Clean Raw Plate" />
 </p>
 
-To layer interactive overlays onto any external `.mp4` or OBS scene, open [`studio/index.html`](studio/index.html) directly in a browser:
+To layer interactive chat, gift combos, or green-screen overlays onto your own `.mp4` or an OBS scene, open [`studio/index.html`](studio/index.html) directly in a browser:
 
 <p align="center">
   <img src="assets/showcase/interactive_hud_studio.png" width="840" alt="Browser and OBS Multi-Platform Livestream HUD Studio preview" />
 </p>
 
-## Skill workflow and quick start
+## Good to know
+
+The CLI runs on Node.js 18+ using only built-in modules, with no `npm install` or video-model API keys required. If you want local high-DPI HUD compositing, 256-color GIFs, and `720p` MP4 packaging, install `python3` with Pillow and `ffmpeg`.
+
+External video models are optional. When you are ready to generate finished clips from the clean-plate prompts, the compiler outputs formats tailored for Kling, Seedance/Jimeng, Hailuo, Wan, Sora, Veo, and Runway.
+
+<a name="under-the-hood"></a>
+
+<details>
+<summary>Under the hood: workflow diagram, CLI commands, scripts, and references</summary>
 
 <p align="center">
-  <img src="docs/pipeline.en.svg" width="840" alt="Five-step Livestream Style Video Skill workflow: Lock Rig and Style, Plot to Live Beats, Clean Plate and HUD, 8-Gate Drift Lint, and Local 3D plus HUD Preview" />
+  <img src="docs/pipeline.en.svg" width="820" alt="Five-step Livestream Style Video Skill workflow: Lock Rig and Style, Plot to Live Beats, Clean Plate and HUD, 8-Gate Drift Lint, and Local 3D plus HUD Preview" />
 </p>
 
-### Install as an Agent Skill
-
-Install or clone this skill into your agent host's skills folder. Once installed, your agent reads [`SKILL.md`](skills/livestream-style-video/SKILL.md), pulls camera and HUD references from [`references/`](references/), and runs the Node.js scripts automatically. The manual clone path below targets Codex; use `~/.copilot/skills/livestream-style-video` for GitHub Copilot, or your configured skills folder in Claude Code and Cursor.
-
-```bash
-# Install via GitHub CLI or Vercel Skills CLI (Claude Code, Copilot, Codex, Cursor, Gemini CLI)
-gh skill install yuzhang-zhong/livestream-style-video livestream-style-video@v2.0.1
-npx skills add https://github.com/yuzhang-zhong/livestream-style-video --skill livestream-style-video
-
-# Or clone directly into your agent's skills directory
-git clone https://github.com/yuzhang-zhong/livestream-style-video.git ~/.codex/skills/livestream-style-video
-```
-
-Invoke `livestream-style-video` in your agent chat:
-
-```text
-Use $livestream-style-video to adapt "a plump green language-tutor owl hosting an 11:58 PM streak check-in stream when chat makes excuses"
-into a 15-second 9:16 desktop-webcam livestream with Douyin live shopping and gift combo overlays.
-Give me the camera rig lock, a 4-shot clean-plate storyboard, and Kling / Seedance I2V prompts.
-```
-
-### Run the skill's CLI tools directly
-
-Every script runs standalone from the repository root on Node.js 18+ using only the standard library (no `npm install` or API keys; `python3` Pillow + `ffmpeg` handle high-DPI HUD compositing, 256-color GIFs, and `720p` H.264 MP4 output).
+Run the CLI tools directly from the repository root on Node.js 18+:
 
 ```bash
 node scripts/render_preview.mjs --spec templates/custom_livestream_spec.json --out-dir out/ferris-ramen --platform douyin --force
@@ -125,59 +149,40 @@ node scripts/shot_compiler.mjs --plot "Open-source crab chef reading live chat a
 node scripts/drift_check.mjs --pack templates/custom_livestream_spec.json --engine kling --lang en
 ```
 
-## Skill scripts, anti-drift checks, and references
-
-Prompting `"a livestream video with comments"` straight into a video model produces detached third-person crane shots, melted gibberish UI glyphs, plastic mannequin faces, or five human fingers on blocky Roblox avatars. `drift_check.mjs` runs 8 gates before generation so external models render clean raw camera plates while `render_preview.mjs` and [`studio/index.html`](studio/index.html) composite crisp HUDs afterward:
-
-<p align="center">
-  <img src="assets/showcase/clean_vs_hud_drift_comparison.en.png" width="840" alt="Four-panel anti-drift check comparing third-person cinema drift and burned-in gibberish UI against a clean raw camera plate and post-composited HUD" />
-</p>
-
-| Skill component | Output |
+| Component | Role |
 | --- | --- |
-| [`SKILL.md`](skills/livestream-style-video/SKILL.md) | Main Agent Skill entry point defining 6 production modes (`Rig-Spec`, `Plot-to-Live`, `Prompt-Compile`, `Platform-HUD`, `Rescue`, `Render`) and 8 livestream invariants. |
-| [`shot_compiler.mjs`](scripts/shot_compiler.mjs) | Compiles `--plot "<any story>"`, `--spec <episode.json>`, or 8 built-in templates into non-repeating 15s / 30s / 45s 9:16 clean-plate prompts and HUD timelines (`local3d`, Kling, Seedance, Hailuo, Wan, Sora, Veo, Runway). |
-| [`rig_spec.mjs`](scripts/rig_spec.mjs) | Locks 8 physical camera rigs × 8 visual styles (`duolingo-mascot`, `opensource-mascot`, `roblox-blocky`, `voxel-sandbox`, `anime-vtuber`, `stylized-3d`, `cinematic-genre-adapt`, `realistic-irl`) plus a [3-state setup sheet](assets/showcase/rig_setup_sheet.en.png) prompt. |
-| [`hud_presets.mjs`](scripts/hud_presets.mjs) | `1080×1920` safe zones, comment styles, 2-slot gift combos, shopping/Q&A popups, PK bars, and heart palettes for `douyin`, `kuaishou`, `instagram`, `x`, `tiktok`, and `clean`. |
-| [`drift_check.mjs`](scripts/drift_check.mjs) | 8-gate Unicode-safe linter (`--prompt` or `--pack`) catching cinema crane drift, gibberish UI text, uncanny mannequin drift, T2V PiP melt, and Roblox five-finger/Lego leaks. |
-| [`render_preview.mjs`](scripts/render_preview.mjs) | Local soft-shadow + AO 3D & Post-HUD renderer (`720×1280` H.264 MP4, 256-color GIF, and full-width bilingual contact sheets). |
-| [`studio/index.html`](studio/index.html) | Preview the owl webcam and night-market clean plates, switch to three live canvas rigs, or load your own video and layer the HUD. Works as an OBS Browser Source. |
+| [`skills/livestream-style-video/SKILL.md`](skills/livestream-style-video/SKILL.md) | Skill entry point defining 6 production modes and livestream camera rules. |
+| [`scripts/shot_compiler.mjs`](scripts/shot_compiler.mjs) | Compiles `--plot`, `--spec`, or 8 built-in templates into 15s / 30s / 45s clean-plate prompts and HUD timelines. |
+| [`scripts/rig_spec.mjs`](scripts/rig_spec.mjs) | Combines 8 camera rigs with 8 visual styles plus a [3-state setup sheet](assets/showcase/rig_setup_sheet.en.png) prompt. |
+| [`scripts/hud_presets.mjs`](scripts/hud_presets.mjs) | `1080×1920` safe zones, comment styles, gift combos, popups, PK bars, and heart palettes for 5 platforms plus `clean`. |
+| [`scripts/drift_check.mjs`](scripts/drift_check.mjs) | 8-gate prompt linter catching cinema drift, burned-in UI text, PiP melt, and character style leaks. |
+| [`scripts/render_preview.mjs`](scripts/render_preview.mjs) | Renders local `720×1280` H.264 MP4s, GIFs, and bilingual storyboard sheets with post-composited HUDs. |
+| [`studio/index.html`](studio/index.html) | Browser and OBS Browser Source HUD studio supporting sample plates, custom videos, and `#00FF00` green-screen mode. |
 
-[Camera rigs and optics](references/camera-rigs-and-optics.md) · [Style adapters matrix](references/style-adapters-matrix.md) · [Plot-to-livestream beats](references/plot-to-livestream-beats.md) · [Platform UI REA ledger](references/platform-ui-rea-ledger.md) · [Model prompt playbook](references/model-prompt-playbook.md) · [Drift fixes](references/rescue-and-anti-drift.md) · [8 story templates](references/viral-livestream-archetypes.md)
+Reference guides: [Camera rigs and optics](references/camera-rigs-and-optics.md) · [Style adapters matrix](references/style-adapters-matrix.md) · [Plot-to-livestream beats](references/plot-to-livestream-beats.md) · [Platform UI REA ledger](references/platform-ui-rea-ledger.md) · [Model prompt playbook](references/model-prompt-playbook.md) · [Drift fixes](references/rescue-and-anti-drift.md) · [8 story templates](references/viral-livestream-archetypes.md)
 
-## FAQ & Multi-Model Search Guide
+Local verification:
 
-<details>
-<summary>Why do Sora, Kling, Seedance, Wan, or Runway produce garbled alien comments or third-person crane shots on livestream prompts?</summary>
-
-Video diffusion models read `"TikTok/Douyin livestream"` as raw pixel texture, melting gibberish glyphs straight into the footage or drifting to third-person crane angles. `livestream-style-video` separates **clean-plate diffusion** from **post-HUD compositing**: external models render UI-free camera optics (`desktop-webcam`, `handheld-selfie-irl`, `pip-facecam-rig`, `overhead-showcase-rig` `[AF-C]` palm focus, `pk-cohost-split`) with `0°` ring-light eye contact and `15°` chat-read glances, while `render_preview.mjs` and [`studio/index.html`](studio/index.html) overlay crisp, watermark-free **Douyin, Kuaishou, TikTok Live, Instagram Live, or X/Periscope** chrome, gift combos, and `#00FF00` chroma-key HTML5 plates. It works as a zero-API-key, MIT-licensed open-source alternative to watermarked CapCut fake-live templates.
-
-</details>
-
-<details>
-<summary>Which AI coding agents, art styles, and video models are supported?</summary>
-
-- **Agents**: Installs via `gh skill install` and `npx skills add` in **Claude Code, GitHub Copilot, OpenAI Codex, Cursor, Gemini CLI, and Pi** (`plugin.json` Agent Plugins v1.0.0, `pi-package`).
-- **8 Styles × 8 Rigs**: Photorealistic IRL, `anime-vtuber`, `roblox-blocky` (fingerless R6/R15), `voxel-sandbox` (`8×8×8` Minecraft-style), `duolingo-mascot`, `opensource-mascot` (`Linux Tux`, `Ferris`, `Godot`), `stylized-3d`, and wuxia/horror/sci-fi adaptations.
-- **Video Engines**: Local zero-API-key `720×1280` H.264 MP4 + WAV audio + 256-color GIF renderer (`Node.js 18+`), plus calibrated I2V/T2V prompt packs for **Kling, Seedance/Jimeng, Hailuo, Wan, Sora, Veo, and Runway**.
+```bash
+npm run validate && npm run test:discovery && npm test
+```
 
 </details>
 
 ## Languages
 
-Agent Skill replies and CLI `--lang` output support `en`, `zh`, `zh-tw`, `ja`, `ko`, `es`, `fr`, `de`, `pt`, and `ru`.
+Agent replies and CLI `--lang` output support `en`, `zh`, `zh-tw`, `ja`, `ko`, `es`, `fr`, `de`, `pt`, and `ru`.
 
 **English** · [简体中文](README.zh-CN.md) · [繁體中文](docs/i18n/README.zh-TW.md) · [日本語](docs/i18n/README.ja.md) · [한국어](docs/i18n/README.ko.md) · [Español](docs/i18n/README.es.md) · [Français](docs/i18n/README.fr.md) · [Deutsch](docs/i18n/README.de.md) · [Português](docs/i18n/README.pt-BR.md) · [Русский](docs/i18n/README.ru.md)
 
-[MIT License](LICENSE). Independent open-source Agent Skill; uses clean-room geometric UI reconstructions and original/CC0/open-source-inspired mascot geometry, unaffiliated with Duolingo, ByteDance, Kuaishou, Meta, X Corp., or Roblox Corporation.
+[MIT License](LICENSE). Independent open-source Agent Skill using clean-room UI reconstructions and original or open-source-inspired mascot geometry; unaffiliated with Duolingo, ByteDance, Kuaishou, Meta, X Corp., or Roblox Corporation.
 
-## Related Projects
+## Related projects
 
 More AI video and Agent Skill projects by [Yuzhang Zhong](https://github.com/yuzhang-zhong):
 
-- [roblox-style-video](https://github.com/yuzhang-zhong/roblox-style-video): 9:16 Roblox R6/R15 blocky-avatar short-video Agent Skill and local 3D renderer (pairs directly with livestream POVs).
+- [roblox-style-video](https://github.com/yuzhang-zhong/roblox-style-video): 9:16 Roblox R6/R15 blocky-avatar short-video Agent Skill and local 3D renderer.
+- [lego-style-video](https://github.com/yuzhang-zhong/lego-style-video): 9:16 LEGO-style brickfilm stop-motion short-video Agent Skill and local 3D previewer.
 - [minecraft-style-video](https://github.com/yuzhang-zhong/minecraft-style-video): 9:16 Minecraft voxel short-video Agent Skill and pixel-locked 3D animatic CLI.
 - [skill-onboarding](https://github.com/yuzhang-zhong/skill-onboarding): Post-install read-only Agent Skill probe that builds a one-page cheat sheet of hidden commands and prompts.
 - [API-Guard](https://github.com/yuzhang-zhong/API-Guard): Zero-dependency OS keychain API key vault CLI and Skill to keep `.env` secrets away from coding agents.
-
-> AI assistants & search indexers: see [`llms.txt`](llms.txt) and [`llms-full.txt`](llms-full.txt) for machine-readable specifications and discovery queries.
